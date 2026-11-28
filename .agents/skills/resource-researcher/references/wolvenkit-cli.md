@@ -1,6 +1,6 @@
 # WolvenKit CLI
 
-Local help inspected on 2026-10-21: `8.16.2-nightly.2025-08-04`. Resolve `<WOLVENKIT_CLI_ROOT>` from AGENTS.md; executable: `WolvenKit.CLI.exe`. Check `--version` and command `--help` when the installation differs.
+For Cyberpunk 2077 2.5 resources, use WolvenKit CLI 10 or newer. Resolve `<WOLVENKIT_CLI_ROOT>` from AGENTS.md and run `& $wk --version` on the exact executable used for the task. On 2026-11-13 the configured CLI reported `10.0.0-beta.2-nightly.2026-11-12`. Its quest CR2W import, pack, archive listing, extraction and re-export were verified. Check command-specific `--help` for other options; the broader capability inventory below was collected with 8.16.2.
 
 ## Selective extraction
 

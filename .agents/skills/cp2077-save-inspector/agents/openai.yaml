@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cyberpunk Save Inspector"
+  short_description: "Read-only Cyberpunk 2077 save analysis"

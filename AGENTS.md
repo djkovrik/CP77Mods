@@ -56,6 +56,7 @@ Read the matching local `SKILL.md` before planning, editing, diagnosing, or revi
 | Resource loading, `.xl`/`.archive.xl`, factories, localization assets, appearances, tags/refits, resource patching/linking, CCXL, dynamic materials; assess whether ArchiveXL fits a proposed mod | [archive-xl](.agents/skills/archive-xl/SKILL.md) |
 | TweakDB record discovery, `.tweak` reference files, TweakXL YAML/RED edits, ScriptableTweak, database mutations, vendors, stats, prerequisites, icon records | [tweak-xl](.agents/skills/tweak-xl/SKILL.md) |
 | `.reds`, game-script signatures/hooks, Codeware scripting, lifecycle/persistence, Ink/virtual lists, redscript compile validation | [redscript](.agents/skills/redscript/SKILL.md) |
+| Read-only `sav.dat` inspection and save/load comparisons: saved registrations, persistent fields, entity IDs and native state payloads | [cp2077-save-inspector](.agents/skills/cp2077-save-inspector/SKILL.md) |
 | Official REDmod `.script` sources/annotations, redscript-to-REDmod migration, mod.io package preparation and local binary-patch testing | [redmod](.agents/skills/redmod/SKILL.md) |
 | Quest graphs and conditions, save-aware quest progression, journal objectives, mappins and SMS | [cp2077-quests](.agents/skills/cp2077-quests/SKILL.md) |
 
@@ -85,6 +86,8 @@ These tools need context here rather than separate project skills. Include their
 Project documentation lives in `<MOD_SCRIPTS_ROOT>\docs`, outside individual mod script folders.
 
 - Save the results of every research task in `docs\research\<mod-name>`. Reuse an existing mod directory; Wannabe Edgerunner uses `docs\research\wannabe-edgerunner`. Keep findings, source references and supporting artifacts together there.
+- Before completing every research task, immediately delete task-created extracted game resources, converted dumps, temporary files, caches and intermediate builds that are no longer needed. Limit cleanup to research working copies; preserve shared source/resource trees, installed game/mod files and final deliverables.
+- Keep findings and source/reproduction references in the research report. Retain bulky supporting artifacts only while needed as evidence, for pending tests or for rollback, and record that purpose in the report. After cleanup, update affected references and verify that remaining documentation links and research-tool inputs resolve.
 - Before any work that changes or extends a mod's codebase, search `docs\spec` for its specification, including subdirectories and references to the mod's names. Read a matching specification in full and treat it as the primary source of truth for intended mod behavior.
 - Maintain one authoritative specification document per mod. When developing a feature or changing existing behavior, update that mod's current specification in place, including its requirements, interactions and acceptance cases; do not create separate feature specifications, normative supplements or parallel drafts. Keep research, discussions and historical snapshots in `docs\research\<mod-name>` as supporting evidence, not competing sources of intended behavior.
 - When a specification exists, agree and finalize the corresponding specification changes with the user before editing implementation files. Existing explicit approval remains valid for the agreed scope; new implementation decisions that change that scope return to the specification first.
@@ -95,6 +98,12 @@ Project documentation lives in `<MOD_SCRIPTS_ROOT>\docs`, outside individual mod
 - Assume mods use ArchiveXL localization by default. Use their localization resources; do not create Codeware localization providers, packages or a parallel localization system.
 - When creating, changing or updating localization, or when a localization key's actual text must be checked, ask the user for the directory containing that mod's localization JSON files and read the relevant files before proceeding with the dependent work. Reuse a path the user has already supplied for that mod in the current work.
 - Resolve text and keys from those JSON files rather than guessing from key names or introducing hardcoded text. Follow the [ArchiveXL skill](.agents/skills/archive-xl/SKILL.md) for resource integration.
+
+## red-cli Line Endings
+
+- When creating or editing `.reds` sources packaged with `red-cli`, write CRLF (`\r\n`) line endings in both repository sources and installed copies, including new files.
+- The local `red-cli` splits source text only on CRLF. It treats an LF-only file as one line and can silently discard the entire file while removing its `module` declaration.
+- After the final edit, verify the actual file bytes: removing all CRLF pairs must leave no standalone LF or CR. Preserve the encoding and code content when normalizing line endings. After bundling, verify that the expected classes and methods are present; successful redscript compilation alone does not validate red-cli packaging.
 
 ## Code Style And Comments
 
