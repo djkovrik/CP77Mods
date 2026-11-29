@@ -143,3 +143,295 @@ CombatAwareness.StudiedTargetMappin:
   showInWorld: true
   showOnMap: false
   showOnMinimap: false
+
+
+CombatAwareness.SpreadAdsDefaultXT2:
+  $base: CombatAwareness.SpreadAdsDefaultX
+  value: 0.80
+
+CombatAwareness.SpreadAdsDefaultYT2:
+  $base: CombatAwareness.SpreadAdsDefaultY
+  value: 0.80
+
+CombatAwareness.SpreadAdsMinXT2:
+  $base: CombatAwareness.SpreadAdsMinX
+  value: 0.80
+
+CombatAwareness.SpreadAdsMinYT2:
+  $base: CombatAwareness.SpreadAdsMinY
+  value: 0.80
+
+CombatAwareness.SpreadAdsMaxXT2:
+  $base: CombatAwareness.SpreadAdsMaxX
+  value: 0.80
+
+CombatAwareness.SpreadAdsMaxYT2:
+  $base: CombatAwareness.SpreadAdsMaxY
+  value: 0.80
+
+CombatAwareness.SpreadAdsChangePerShotT2:
+  $base: CombatAwareness.SpreadAdsChangePerShot
+  value: 0.80
+
+CombatAwareness.PrecisionAttackT2:
+  $base: CombatAwareness.PrecisionAttack
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-PrecisionAttack
+    description: LocKey#Mod-CombatAwareness-PrecisionAttack-DescT2
+    iconPath: perks_aim
+  packages:
+    - $type: GameplayLogicPackage
+      effectors:
+        - $base: Perks.ApplyStatGroupOnWeapon
+          effectorClassName: ApplyStatGroupEffector
+          prereqRecord: Prereqs.AlwaysTruePrereq
+          reapplyOnWeaponChange: true
+          statGroup:
+            $type: StatModifierGroup
+            statModifiers:
+              - CombatAwareness.SpreadAdsDefaultXT2
+              - CombatAwareness.SpreadAdsDefaultYT2
+              - CombatAwareness.SpreadAdsMinXT2
+              - CombatAwareness.SpreadAdsMinYT2
+              - CombatAwareness.SpreadAdsMaxXT2
+              - CombatAwareness.SpreadAdsMaxYT2
+              - CombatAwareness.SpreadAdsChangePerShotT2
+
+CombatAwareness.SpotWeaknessT2:
+  $base: CombatAwareness.SpotWeakness
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-SpotWeakness
+    description: LocKey#Mod-CombatAwareness-SpotWeakness-DescT2
+    iconPath: perks_knife
+
+CombatAwareness.DamageDeflectionT2:
+  $base: CombatAwareness.DamageDeflection
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-DamageDeflection
+    description: LocKey#Mod-CombatAwareness-DamageDeflection-DescT2
+    iconPath: armor_boost
+
+CombatAwareness.FumbleRecoveryT2:
+  $base: CombatAwareness.FumbleRecovery
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-FumbleRecovery
+    description: LocKey#Mod-CombatAwareness-FumbleRecovery-DescT2
+    iconPath: perks_reload
+
+CombatAwareness.PreparedScriptT2:
+  $base: CombatAwareness.PreparedScript
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-PreparedScript
+    description: LocKey#Mod-CombatAwareness-PreparedScript-DescT2
+    iconPath: memory_replenishment
+
+CombatAwareness.SpreadAdsDefaultXT3:
+  $base: CombatAwareness.SpreadAdsDefaultX
+  value: 0.78
+
+CombatAwareness.SpreadAdsDefaultYT3:
+  $base: CombatAwareness.SpreadAdsDefaultY
+  value: 0.78
+
+CombatAwareness.SpreadAdsMinXT3:
+  $base: CombatAwareness.SpreadAdsMinX
+  value: 0.78
+
+CombatAwareness.SpreadAdsMinYT3:
+  $base: CombatAwareness.SpreadAdsMinY
+  value: 0.78
+
+CombatAwareness.SpreadAdsMaxXT3:
+  $base: CombatAwareness.SpreadAdsMaxX
+  value: 0.78
+
+CombatAwareness.SpreadAdsMaxYT3:
+  $base: CombatAwareness.SpreadAdsMaxY
+  value: 0.78
+
+CombatAwareness.SpreadAdsChangePerShotT3:
+  $base: CombatAwareness.SpreadAdsChangePerShot
+  value: 0.78
+
+CombatAwareness.PrecisionAttackT3:
+  $base: CombatAwareness.PrecisionAttack
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-PrecisionAttack
+    description: LocKey#Mod-CombatAwareness-PrecisionAttack-DescT3
+    iconPath: perks_aim
+  packages:
+    - $type: GameplayLogicPackage
+      effectors:
+        - $base: Perks.ApplyStatGroupOnWeapon
+          effectorClassName: ApplyStatGroupEffector
+          prereqRecord: Prereqs.AlwaysTruePrereq
+          reapplyOnWeaponChange: true
+          statGroup:
+            $type: StatModifierGroup
+            statModifiers:
+              - CombatAwareness.SpreadAdsDefaultXT3
+              - CombatAwareness.SpreadAdsDefaultYT3
+              - CombatAwareness.SpreadAdsMinXT3
+              - CombatAwareness.SpreadAdsMinYT3
+              - CombatAwareness.SpreadAdsMaxXT3
+              - CombatAwareness.SpreadAdsMaxYT3
+              - CombatAwareness.SpreadAdsChangePerShotT3
+
+CombatAwareness.SpotWeaknessT3:
+  $base: CombatAwareness.SpotWeakness
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-SpotWeakness
+    description: LocKey#Mod-CombatAwareness-SpotWeakness-DescT3
+    iconPath: perks_knife
+
+CombatAwareness.DamageDeflectionT3:
+  $base: CombatAwareness.DamageDeflection
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-DamageDeflection
+    description: LocKey#Mod-CombatAwareness-DamageDeflection-DescT3
+    iconPath: armor_boost
+
+CombatAwareness.FumbleRecoveryT3:
+  $base: CombatAwareness.FumbleRecovery
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-FumbleRecovery
+    description: LocKey#Mod-CombatAwareness-FumbleRecovery-DescT3
+    iconPath: perks_reload
+
+CombatAwareness.PreparedScriptT3:
+  $base: CombatAwareness.PreparedScript
+  uiData:
+    $type: StatusEffectUIData
+    displayName: LocKey#Mod-CombatAwareness-PreparedScript
+    description: LocKey#Mod-CombatAwareness-PreparedScript-DescT3
+    iconPath: memory_replenishment
+
+CombatAwareness.CoprocessorPlan4:
+  $type: GameplayLogicPackage
+  UIData:
+    $type: GameplayLogicPackageUIData
+    localizedDescription: l"Mod-CombatAwareness-CoprocessorPlan4"
+
+CombatAwareness.CoprocessorPlan5:
+  $type: GameplayLogicPackage
+  UIData:
+    $type: GameplayLogicPackageUIData
+    localizedDescription: l"Mod-CombatAwareness-CoprocessorPlan5"
+
+CombatAwareness.CoprocessorPlan6:
+  $type: GameplayLogicPackage
+  UIData:
+    $type: GameplayLogicPackageUIData
+    localizedDescription: l"Mod-CombatAwareness-CoprocessorPlan6"
+
+
+# New records
+Items.CATacticalCoprocessorUncommon:
+  $base: Items.AdvancedFrontalCortexModule
+  displayName: l"Mod-CombatAwareness-Coprocessor"
+  localizedDescription: l"Mod-CombatAwareness-CoprocessorDesc"
+  iconPath: cw_skeleton_chargesystem
+  cyberwareType: CATacticalCoprocessor
+  variants: [Variants.Humanity12Cost]
+  upgradeCostMult: 1.0
+  quality: Quality.Uncommon
+  OnEquip: [CombatAwareness.CoprocessorPlan4]
+  nextUpgradeItem: Items.CATacticalCoprocessorUncommonPlus
+
+Items.CATacticalCoprocessorUncommonPlus:
+  $base: Items.CATacticalCoprocessorUncommon
+  quality: Quality.UncommonPlus
+  nextUpgradeItem: Items.CATacticalCoprocessorRare
+
+Items.CATacticalCoprocessorRare:
+  $base: Items.CATacticalCoprocessorUncommon
+  quality: Quality.Rare
+  nextUpgradeItem: Items.CATacticalCoprocessorRarePlus
+
+Items.CATacticalCoprocessorRarePlus:
+  $base: Items.CATacticalCoprocessorRare
+  quality: Quality.RarePlus
+  nextUpgradeItem: Items.CATacticalCoprocessorEpic
+
+Items.CATacticalCoprocessorEpic:
+  $base: Items.CATacticalCoprocessorUncommon
+  quality: Quality.Epic
+  OnEquip: [CombatAwareness.CoprocessorPlan5]
+  nextUpgradeItem: Items.CATacticalCoprocessorEpicPlus
+
+Items.CATacticalCoprocessorEpicPlus:
+  $base: Items.CATacticalCoprocessorEpic
+  quality: Quality.EpicPlus
+  nextUpgradeItem: Items.CATacticalCoprocessorLegendary
+
+Items.CATacticalCoprocessorLegendary:
+  $base: Items.CATacticalCoprocessorUncommon
+  quality: Quality.Legendary
+  OnEquip: [CombatAwareness.CoprocessorPlan6]
+  nextUpgradeItem: Items.CATacticalCoprocessorLegendaryPlus
+
+Items.CATacticalCoprocessorLegendaryPlus:
+  $base: Items.CATacticalCoprocessorLegendary
+  quality: Quality.LegendaryPlus
+  nextUpgradeItem: Items.CATacticalCoprocessorLegendaryPlusPlus
+
+Items.CATacticalCoprocessorLegendaryPlusPlus:
+  $base: Items.CATacticalCoprocessorUncommon
+  quality: Quality.LegendaryPlusPlus
+  OnEquip: [CombatAwareness.CoprocessorPlan6]
+  nextUpgradeItem: ""
+
+CombatAwareness.StockUncommon:
+  $type: VendorItem
+  item: Items.CATacticalCoprocessorUncommon
+  quantity: [Vendors.Always_Present]
+  generationPrereqs: [LootPrereqs.UncommonCWLevelAvailabilityAtVendor]
+
+CombatAwareness.StockRare:
+  $type: VendorItem
+  item: Items.CATacticalCoprocessorRare
+  quantity: [Vendors.Always_Present]
+  generationPrereqs: [LootPrereqs.RareCWLevelAvailabilityAtVendor]
+
+CombatAwareness.StockEpic:
+  $type: VendorItem
+  item: Items.CATacticalCoprocessorEpic
+  quantity: [Vendors.Always_Present]
+  generationPrereqs: [LootPrereqs.EpicCWLevelAvailabilityAtVendor]
+
+CombatAwareness.StockLegendary:
+  $type: VendorItem
+  item: Items.CATacticalCoprocessorLegendary
+  quantity: [Vendors.Always_Present]
+  generationPrereqs: [LootPrereqs.LegendaryCWLevelAvailabilityAtVendor]
+
+
+# Add to rippers stock
+Vendors.bls_ina_se1_ripperdoc_01.itemStock: &coprocessorStock
+  - !append-once CombatAwareness.StockUncommon
+  - !append-once CombatAwareness.StockRare
+  - !append-once CombatAwareness.StockEpic
+  - !append-once CombatAwareness.StockLegendary
+Vendors.bls_ina_se1_ripperdoc_02.itemStock: *coprocessorStock
+Vendors.wat_nid_ripperdoc_01.itemStock: *coprocessorStock
+Vendors.wat_kab_ripperdoc_01.itemStock: *coprocessorStock
+Vendors.wat_kab_ripperdoc_02.itemStock: *coprocessorStock
+Vendors.wat_kab_ripperdoc_03.itemStock: *coprocessorStock
+Vendors.wat_lch_ripperdoc_01.itemStock: *coprocessorStock
+Vendors.wbr_jpn_ripperdoc_01.itemStock: *coprocessorStock
+Vendors.wbr_jpn_ripperdoc_02.itemStock: *coprocessorStock
+Vendors.wbr_hil_ripdoc_01.itemStock: *coprocessorStock
+Vendors.cct_dtn_ripdoc_01.itemStock: *coprocessorStock
+Vendors.hey_spr_ripperdoc_01.itemStock: *coprocessorStock
+Vendors.std_arr_ripperdoc_01.itemStock: *coprocessorStock
+Vendors.std_rcr_ripperdoc_01.itemStock: *coprocessorStock
+Vendors.pac_wwd_ripperdoc_01.itemStock: *coprocessorStock
