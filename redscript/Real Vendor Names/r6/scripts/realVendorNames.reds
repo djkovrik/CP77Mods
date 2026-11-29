@@ -15,7 +15,7 @@ private func GetRealVendorName(const data: script_ref<WorldMapTooltipData>) -> S
   let targetId: TweakDBID = TDBID.Create(s"Vendors.\(entry).localizedName");
   let vendorName: String = TweakDBInterface.GetString(targetId, "");
 
-  // LogChannel(n"DEBUG", s"entry = \(entry), variant = \(Deref(data).mappin.GetVariant()), name = \(vendorName)");
+  // ModLog(n"VendorNames", s"entry = \(entry), variant = \(Deref(data).mappin.GetVariant()), name = \(vendorName), localzied = \(GetLocalizedText(vendorName))");
 
   // Some hardcoded thingies
   switch entry {
@@ -159,6 +159,14 @@ private func GetRealVendorName(const data: script_ref<WorldMapTooltipData>) -> S
     // Pacifica Melee Vendor
     case "pac_wwd_ripperdoc_01":
       vendorName = "";
+      break;
+    // The Moth
+    case "cz_con_foodshop_01":
+      vendorName = "LocKey#86299";
+      break;
+    // Heavy Hearts
+    case "cz_foodshop_01":
+      vendorName = "LocKey#86295";
       break;
     default:
       // do nothing
