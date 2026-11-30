@@ -63,6 +63,7 @@ protected cb func OnPlayerAttach(player: ref<GameObject>) -> Bool {
   }
 
   player.RegisterInputListener(this, n"CA_Study");
+  AwarenessSystem.Get(player.GetGame()).scanner = this;
   this.CAObserve();
   return result;
 }
@@ -70,6 +71,11 @@ protected cb func OnPlayerAttach(player: ref<GameObject>) -> Bool {
 @addMethod(scannerDetailsGameController)
 protected cb func OnPlayerDetach(player: ref<GameObject>) -> Bool {
   player.UnregisterInputListener(this, n"CA_Study");
+  let system = AwarenessSystem.Get(player.GetGame());
+  if system.scanner == this { 
+    system.scanner = null; 
+  };
+
   GameInstance.GetDelaySystem(player.GetGame()).CancelCallback(this.caTimer);
   
   if IsDefined(this.caHint) {
@@ -147,7 +153,7 @@ private final func CACardTarget() -> ref<GameObject> {
 protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsumer) -> Bool {
   if Equals(ListenerAction.GetName(action), n"CA_Study") && ListenerAction.IsButtonJustPressed(action) {
     let target = this.CACardTarget() as NPCPuppet;
-    if Training.CanStudy(target, this.m_player) {
+    if IsDefined(this.m_player) && AwarenessSystem.Get(this.m_player.GetGame()).tier > 0 && Training.CanStudy(target, this.m_player) {
       let system = AwarenessSystem.Get(this.m_player.GetGame());
       system.ToggleStudy(target);
       if system.Ready(6) {
@@ -173,13 +179,14 @@ public final func CAObserve() -> Void {
   let text: String;
   let hint: CName;
   let previous = this.caSubject;
-  let target = this.CACardTarget();
+  let system = AwarenessSystem.Get(this.m_player.GetGame());
+  let target: ref<GameObject>;
+  if system.tier > 0 { target = this.CACardTarget(); }
 
   if IsDefined(target) {
     this.caSubject = target.GetEntityID();
     let npc = target as NPCPuppet;
     let camera = target as SurveillanceCamera;
-    let system = AwarenessSystem.Get(this.m_player.GetGame());
     let recon = system.Ready(0);
 
     if Training.CanStudy(npc, this.m_player) {

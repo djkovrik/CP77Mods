@@ -3,6 +3,9 @@ module CombatAwareness
 @addField(RadialWheelController)
 public let caPanel: ref<PreparationPanel>;
 
+@addField(RadialWheelController)
+private let caPrepareHint: Bool;
+
 @addField(PlayerPuppet)
 public let caEditing: Bool;
 
@@ -18,14 +21,32 @@ protected cb func OnOpenWheelRequest(evt: ref<QuickSlotButtonHoldStartEvent>) ->
   let result: Bool = wrappedMethod(evt);
 
   if this.isActive {
-    let hint: InputHintData;
-    this.CacheInputHintData(hint, n"CA_Prepare", n"CombatAwareness", 9, 9, AwarenessUI.Text("Prepare"));
-    this.AddInputHint(hint, true);
+    let system = AwarenessSystem.Get(this.playerPuppet.GetGame());
+    system.wheel = this;
+    this.CARefreshPrepare(system);
     let bb = this.GetBlackboardSystem().Get(GetAllBlackboardDefs().UI_PlayerBioMonitor);
     bb.SignalVariant(GetAllBlackboardDefs().UI_PlayerBioMonitor.BuffsList);
   };
   
   return result;
+}
+
+@addMethod(RadialWheelController)
+public final func CARefreshPrepare(system: ref<AwarenessSystem>) -> Void {
+  let enabled = system.tier > 0;
+  if NotEquals(enabled, this.caPrepareHint) {
+    let hint: InputHintData;
+    this.CacheInputHintData(hint, n"CA_Prepare", n"CombatAwareness", 9, 9, AwarenessUI.Text("Prepare"));
+    this.AddInputHint(hint, enabled);
+    this.caPrepareHint = enabled;
+  }
+  if IsDefined(this.caPanel) {
+    if enabled { 
+      this.caPanel.Refresh(system); 
+    } else { 
+      this.Shutdown(); 
+    };
+  };
 }
 
 @wrapMethod(RadialWheelController)
@@ -35,8 +56,10 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
 
   if this.isActive && Equals(name, n"CA_Prepare") && pressed {
     let system = AwarenessSystem.Get(this.playerPuppet.GetGame());
+    if system.tier == 0 { return wrappedMethod(action, consumer); }
     if IsDefined(this.caPanel) {
       let draft = this.caPanel.draft;
+      if !system.CanConfirm(draft) { return true; }
       this.Shutdown();
       system.Confirm(draft);
     } else {
@@ -53,9 +76,10 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
   if IsDefined(this.caPanel) {
     if Equals(name, n"SelectWheelItem") && pressed {
       let mask = this.caPanel.draft ^ Training.Bit(this.caPanel.selected);
-      if Training.Total(mask) <= Training.Budget() {
+      let system = AwarenessSystem.Get(this.playerPuppet.GetGame());
+      if (this.caPanel.draft & Training.Bit(this.caPanel.selected)) != 0 || system.CanConfirm(mask) {
         this.caPanel.draft = mask;
-        this.caPanel.Refresh(AwarenessSystem.Get(this.playerPuppet.GetGame()));
+        this.caPanel.Refresh(system);
       };
     };
 
@@ -91,6 +115,14 @@ protected cb func OnRadialAngleChanged(v: Vector4) -> Bool {
 
 @wrapMethod(RadialWheelController)
 private final func Shutdown() -> Void {
+  this.caPrepareHint = false;
+  if IsDefined(this.playerPuppet) {
+    let system = AwarenessSystem.Get(this.playerPuppet.GetGame());
+    if system.wheel == this { 
+      system.wheel = null; 
+    };
+  };
+
   if IsDefined(this.caPanel) {
     this.caPanel.Close(this.GetRootCompoundWidget());
     this.caPanel = null;

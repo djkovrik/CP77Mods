@@ -6,6 +6,9 @@ private let caFastReload: Bool;
 @addField(ReloadEvents)
 private let caReloadStat: gamedataStatType;
 
+@addField(ReloadEvents)
+private let caReloadFraction: Float;
+
 @wrapMethod(NoAmmoDecisions)
 protected final const func ToReload(const stateContext: ref<StateContext>, const scriptInterface: ref<StateGameScriptInterface>) -> Bool {
   let wrapped: Bool = wrappedMethod(stateContext, scriptInterface);
@@ -46,7 +49,7 @@ private final func CAEndFastReload(si: ref<StateGameScriptInterface>) -> Void {
 @wrapMethod(ReloadEvents)
 public func OnStatChanged(ownerID: StatsObjectID, statType: gamedataStatType, diff: Float, value: Float) -> Void {
   if this.caFastReload && Equals(statType, this.caReloadStat) { 
-    value /= Training.EmergencyReloadRate(); 
+    value *= this.caReloadFraction;
   };
 
   wrappedMethod(ownerID, statType, diff, value);
@@ -70,7 +73,8 @@ protected final func OnEnter(stateContext: ref<StateContext>, scriptInterface: r
     if duration > 0.0 && weapon.IsMagazineEmpty() && WeaponObject.HasAvailableAmmoInInventory(weapon) {
       this.caReloadStat = this.m_weaponHasAutoLoader ? gamedataStatType.ReloadTime : gamedataStatType.EmptyReloadTime;
       this.caFastReload = true;
-      this.CASetReloadDuration(duration / Training.EmergencyReloadRate());
+      this.caReloadFraction = Training.RecoveryDuration(system.tier);
+      this.CASetReloadDuration(duration * this.caReloadFraction);
     };
   };
 

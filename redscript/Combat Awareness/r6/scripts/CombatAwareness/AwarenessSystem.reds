@@ -17,6 +17,9 @@ public class AwarenessSystem extends ScriptableSystem {
   public let player: wref<PlayerPuppet>;
   public let reportRevision: Int32;
   public let scannerHintRow: wref<inkCompoundWidget>;
+  public let wheel: wref<RadialWheelController>;
+  public let scanner: wref<scannerDetailsGameController>;
+  public let tier: Int32;
 
   private let pending: ref<ApplyLayout>;
   private let layoutTimer: DelayID;
@@ -27,6 +30,8 @@ public class AwarenessSystem extends ScriptableSystem {
   private let lastContactAway: Bool;
   private let amplifiedShot: ref<PreparedShot>;
   private let deflectedShot: ref<PreparedShot>;
+  private let equipmentKnown: Bool;
+  private let layoutActive: Bool;
 
   public static func Get(gi: GameInstance) -> ref<AwarenessSystem> {
     return GameInstance.GetScriptableSystemsContainer(gi).Get(n"CombatAwareness.AwarenessSystem") as AwarenessSystem;
@@ -41,6 +46,9 @@ public class AwarenessSystem extends ScriptableSystem {
     if request.owner == this.player {
       this.Interrupt();
       this.CancelReactionTimer();
+      this.tier = 0;
+      this.equipmentKnown = false;
+      this.layoutActive = false;
       this.player = null;
     };
   }
@@ -55,6 +63,10 @@ public class AwarenessSystem extends ScriptableSystem {
   }
 
   public func ToggleStudy(target: ref<NPCPuppet>) -> Void {
+    if this.tier == 0 || !IsDefined(target) { 
+      return; 
+    };
+
     if this.studied == target.GetEntityID() {
       target.CAHideStudyMarker();
       this.studied = EntityID();
@@ -87,17 +99,66 @@ public class AwarenessSystem extends ScriptableSystem {
     if !IsDefined(this.player) { 
       return; 
     };
+    this.equipmentKnown = false;
+    this.RefreshEquipment(EquipmentSystem.GetInstance(this.player).GetPlayerData(this.player));
+  }
+
+  public func RefreshEquipment(data: ref<EquipmentSystemPlayerData>) -> Void {
+    if !IsDefined(data) { 
+      return; 
+    }
+
+    let tier: Int32 = data.CAInstalledTier();
+    if tier < 0 || (this.equipmentKnown && tier == this.tier) {
+       return; 
+    }
+    
+    let restoring: Bool = !this.equipmentKnown;
+    this.equipmentKnown = true;
+    this.layoutActive = false;
+    this.Interrupt();
+
+    this.amplifiedShot = null;
+    this.deflectedShot = null;
+
+    let previousTier = this.tier;
+    this.tier = tier;
+
+    let profiles: array<Int32>;
+    if restoring { 
+      profiles = [2, 3, 5]; 
+    }
+
+    let slot = 2;
+    while slot < 7 {
+      let current = Training.Record(slot, tier);
+      if restoring {
+        let i = 0;
+        while i < ArraySize(profiles) {
+          let id = Training.Record(slot, profiles[i]);
+          if id != current { 
+            this.SetEffect(id, false); 
+          };
+          i += 1;
+        }
+      } else {
+        let previous = Training.Record(slot, previousTier);
+        if previous != current { this.SetEffect(previous, false); }
+      };
+
+      slot += 1;
+    }
+
     let target = this.StudiedNPC();
-
-    if IsDefined(target) { 
-      target.CAShowStudyMarker(); 
+    let studied = this.studied;
+    if tier == 0 {
+      if IsDefined(target) { target.CAHideStudyMarker(); }
+      this.studied = EntityID();
+    } else {
+      if IsDefined(target) { target.CAShowStudyMarker(); }
     };
 
-    if Training.Total(this.layout) > Training.Budget() { 
-      this.layout = 0; 
-    };
-
-    if this.reactionEnd > 0.0 {
+    if this.reactionEnd > 0.0 && !IsDefined(this.reactionRequest) {
       let remaining = this.reactionEnd - this.Now();
       if remaining > 0.0 {
         this.ScheduleReaction(MinF(remaining, Training.ReactionSeconds()));
@@ -108,6 +169,23 @@ public class AwarenessSystem extends ScriptableSystem {
     };
 
     this.Sync();
+
+    if EntityID.IsDefined(studied) && !this.layoutActive {
+      QuickhackModule.RequestRefreshQuickhackMenu(this.GetGameInstance(), studied);
+    };
+    if IsDefined(this.wheel) { 
+      this.wheel.CARefreshPrepare(this); 
+    };
+    if IsDefined(this.scanner) { 
+      this.scanner.CAObserve(); 
+    };
+  }
+
+  public func CanConfirm(mask: Int32) -> Bool {
+    return this.tier > 0 
+      && mask >= 0 
+      && mask <= 127 
+      && Training.Total(mask) <= Training.Budget(this.tier);
   }
 
   private func Now() -> Float {
@@ -115,7 +193,7 @@ public class AwarenessSystem extends ScriptableSystem {
   }
 
   public func Confirm(mask: Int32) -> Void {
-    if mask < 0 || mask > 127 || Training.Total(mask) > Training.Budget() { 
+    if !this.CanConfirm(mask) {
       return; 
     }
 
@@ -146,6 +224,7 @@ public class AwarenessSystem extends ScriptableSystem {
   private func OnApplyLayout(request: ref<ApplyLayout>) -> Void {
     if this.pending == request {
       this.pending = null;
+      if !this.CanConfirm(request.layout) { return; }
       this.layout = request.layout;
       this.Sync();
     }
@@ -154,7 +233,7 @@ public class AwarenessSystem extends ScriptableSystem {
   private func Available(slot: Int32) -> Bool {
     let bit: Int32 = Training.Bit(slot);
 
-    return (this.layout & bit) != 0 
+    return this.layoutActive && (this.layout & bit) != 0
       && (this.spent & bit) == 0 
       && IsDefined(this.player);
   }
@@ -168,7 +247,7 @@ public class AwarenessSystem extends ScriptableSystem {
       return this.Now() < this.reactionEnd; 
     };
 
-    return StatusEffectSystem.ObjectHasStatusEffect(this.player, Training.Record(slot));
+    return StatusEffectSystem.ObjectHasStatusEffect(this.player, Training.Record(slot, this.tier));
   }
 
   // sync with V real state
@@ -198,7 +277,7 @@ public class AwarenessSystem extends ScriptableSystem {
       return; 
     }
 
-    let id: TweakDBID = Training.Record(slot);
+    let id: TweakDBID = Training.Record(slot, this.tier);
     let wanted: Bool = this.Available(slot);
 
     if slot == 1 {
@@ -222,6 +301,7 @@ public class AwarenessSystem extends ScriptableSystem {
   }
 
   private func Sync() -> Void {
+    this.layoutActive = this.CanConfirm(this.layout);
     let i = 0;
     while i < 7 { this.SyncSlot(i); i += 1; };
   }

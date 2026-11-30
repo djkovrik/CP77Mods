@@ -2,9 +2,27 @@ module CombatAwareness
 
 public abstract class Training {
 
-  public static func KnockdownRecoveryRate() -> Float = 2.0;
+  public static func BonusPercent(tier: Int32) -> Int32 {
+    switch tier {
+      case 2: return 20;
+      case 3:
+      case 4: return 22;
+      case 5: return 25;
+    };
+ 
+    return 0;
+  }
 
-  public static func EmergencyReloadRate() -> Float = 2.0;
+  public static func RecoveryDuration(tier: Int32) -> Float {
+    switch tier {
+      case 2: return 0.60;
+      case 3:
+      case 4: return 0.55;
+      case 5: return 0.50;
+    }
+ 
+    return 1.0;
+  }
 
   public static func ReactionWindow() -> TweakDBID = t"CombatAwareness.InitiativeReactionWindow";
   
@@ -19,7 +37,21 @@ public abstract class Training {
     return Equals(attitude, EAIAttitude.AIA_Hostile) || (npc.IsAggressive() && NotEquals(attitude, EAIAttitude.AIA_Friendly));
   }
 
-  public static func Record(slot: Int32) -> TweakDBID {
+  public static func Record(slot: Int32, tier: Int32) -> TweakDBID {
+    let id: TweakDBID = Training.BaseRecord(slot);
+    if slot >= 2 {
+      if tier == 2 { 
+        return id + t"T2"; 
+      };
+      if tier == 3 || tier == 4 { 
+        return id + t"T3"; 
+      };
+    };
+
+    return id;
+  }
+
+  private static func BaseRecord(slot: Int32) -> TweakDBID {
     switch slot {
       case 0: return t"CombatAwareness.ThreatDetection";
       case 1: return t"CombatAwareness.InitiativeReaction";
@@ -38,10 +70,20 @@ public abstract class Training {
       case t"CombatAwareness.ThreatDetection": return 0;
       case t"CombatAwareness.InitiativeReaction": return 1;
       case t"CombatAwareness.InitiativeReactionWindow": return 1;
+      case t"CombatAwareness.PrecisionAttackT2":
+      case t"CombatAwareness.PrecisionAttackT3":
       case t"CombatAwareness.PrecisionAttack": return 2;
+      case t"CombatAwareness.SpotWeaknessT2":
+      case t"CombatAwareness.SpotWeaknessT3":
       case t"CombatAwareness.SpotWeakness": return 3;
+      case t"CombatAwareness.DamageDeflectionT2":
+      case t"CombatAwareness.DamageDeflectionT3":
       case t"CombatAwareness.DamageDeflection": return 4;
+      case t"CombatAwareness.FumbleRecoveryT3":
+      case t"CombatAwareness.FumbleRecoveryT2":
       case t"CombatAwareness.FumbleRecovery": return 5;
+      case t"CombatAwareness.PreparedScriptT2":
+      case t"CombatAwareness.PreparedScriptT3":
       case t"CombatAwareness.PreparedScript": return 6;
     };
 
@@ -54,8 +96,17 @@ public abstract class Training {
     return 2;
   }
 
-  // TODO: Temp? Replace with implants & progression mb
-  public static func Budget() -> Int32 = 4;
+  // current scale: uncommon and rare - 4, epic - 5, legendary - 6
+  public static func Budget(tier: Int32) -> Int32 {
+    switch tier {
+      case 2:
+      case 3: return 4;
+      case 4: return 5;
+      case 5: return 6;
+    };
+
+    return 0;
+  }
 
   // seven sectors, each one is pow(2, n)
   public static func Bit(slot: Int32) -> Int32 {

@@ -61,7 +61,7 @@ private final static func ApplyDamageToArmorSingle(hitEvent: ref<gameHitEvent>, 
   if target.IsPlayer() && source != target && Equals(GameObject.GetAttitudeTowards(source, target), EAIAttitude.AIA_Hostile) {
     system.Contact(source);
     if system.Deflect(hitEvent) {
-      initialDamageValue = eligibleLoss * 0.75;
+      initialDamageValue = eligibleLoss * (1.0 - Cast<Float>(Training.BonusPercent(system.tier)) / 100.0);
     };
   } else {
     if source.IsPlayer() 
@@ -77,7 +77,7 @@ private final static func ApplyDamageToArmorSingle(hitEvent: ref<gameHitEvent>, 
       ) {
         system.Contact(target);
         if system.Amplify(hitEvent) {
-          let bonus = initialDamageValue * 0.25;
+          let bonus: Float = initialDamageValue * Cast<Float>(Training.BonusPercent(system.tier)) / 100.0;
           initialDamageValue += bonus;
           hitEvent.caDamageDisplayDelta += bonus;
         };

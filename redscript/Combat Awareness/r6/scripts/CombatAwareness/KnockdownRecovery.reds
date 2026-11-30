@@ -7,6 +7,12 @@ public let caKnockdown: TweakDBID;
 public let caFastRecovery: Bool;
 
 @addField(StatusEffectEvents)
+public let caRecoveryFraction: Float;
+
+@addField(PlayerPuppet)
+public let caRecoveryAnimFraction: Float;
+
+@addField(StatusEffectEvents)
 public let caRecoveryTotalDuration: Float;
 
 @addField(StatusEffectEvents)
@@ -54,13 +60,16 @@ private final func CATryFastRecovery(si: ref<StateGameScriptInterface>) -> Void 
   let remaining = effect.GetRemainingDuration();
   if remaining == 0.0 { return; };
   let total = effect.GetTotalDuration();
-  if remaining > 0.0 && !statuses.SetStatusEffectRemainingDuration(ownerID, id, remaining / Training.KnockdownRecoveryRate()) { 
+  let fraction = Training.RecoveryDuration(system.tier);
+  if remaining > 0.0 && !statuses.SetStatusEffectRemainingDuration(ownerID,id, remaining * fraction) {
     return; 
   };
 
   this.caRecoveryTotalDuration = total;
   this.caRecoveryHitDirection = effect.GetDirection();
   this.caFastRecovery = true;
+  this.caRecoveryFraction = fraction;
+  system.player.caRecoveryAnimFraction = fraction;
 
   system.player.caRecoveryAnimation = this.m_animFeatureStatusEffect;
   system.Spend(5);
@@ -80,7 +89,7 @@ public final static func PopulateStatusEffectAnimData(owner: ref<GameObject>, st
   if Equals(state, EKnockdownStates.Land) || Equals(state, EKnockdownStates.Recovery) {
     let player = owner as PlayerPuppet;
     if IsDefined(player) && IsDefined(animData) && animData == player.caRecoveryAnimation {
-      animData.duration /= Training.KnockdownRecoveryRate();
+      animData.duration *= player.caRecoveryAnimFraction;
     };
   };
 }
@@ -88,7 +97,7 @@ public final static func PopulateStatusEffectAnimData(owner: ref<GameObject>, st
 @wrapMethod(StatusEffectEvents)
 private final func UpdateTimes(timeDelta: Float, const scriptInterface: ref<StateGameScriptInterface>) -> Void {
   if this.caFastRecovery { 
-    timeDelta *= Training.KnockdownRecoveryRate(); 
+    timeDelta /= this.caRecoveryFraction;
   };
   wrappedMethod(timeDelta, scriptInterface);
 }

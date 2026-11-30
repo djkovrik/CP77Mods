@@ -33,16 +33,14 @@ public final func RequestCooldownVisualization(buffData: UIBuffInfo) -> Void {
   this.caSeen = this.caSeen | bit;
 
   if (this.caVisible & bit) != 0 {
-    if slot == 1 {
-      let current = this.caRows[slot];
-      if !current.IsIDMatch(buffData.buffID) {
-        current.RemoveCooldown();
-        current.ActivateCooldown(buffData);
-      } else {
-        if buffData.buffID == Training.ReactionWindow() { 
-          current.CAUpdateReactionTime(buffData.timeRemaining);
-        };
-      };
+    let current = this.caRows[slot];
+    if !current.IsIDMatch(buffData.buffID) {
+      current.RemoveCooldown();
+      current.ActivateCooldown(buffData);
+    } else {
+      if buffData.buffID == Training.ReactionWindow(){ 
+        current.CAUpdateReactionTime(buffData.timeRemaining); 
+      }
     };
     return;
   };

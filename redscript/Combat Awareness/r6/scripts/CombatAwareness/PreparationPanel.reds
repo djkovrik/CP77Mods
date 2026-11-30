@@ -63,7 +63,7 @@ class PreparationPanel {
     let i: Int32 = 0;
 
     while i < 7 {
-      let data = TweakDBInterface.GetStatusEffectRecord(Training.Record(i)).UiData();
+      let data = TweakDBInterface.GetStatusEffectRecord(Training.Record(i, system.tier)).UiData();
       let label = GetLocalizedText(data.DisplayName()) + "  " + IntToString(Training.Cost(i));
       let bit = Training.Bit(i);
       if (this.draft & bit) != 0 {
@@ -77,6 +77,9 @@ class PreparationPanel {
       i += 1;
     };
 
-    this.balance.SetText(AwarenessUI.Text("Points") + "  " + IntToString(Training.Budget() - Training.Total(this.draft)));
+    let budget: Int32 = Training.Budget(system.tier);
+    let remaining: Int32 = budget - Training.Total(this.draft);
+    this.balance.SetText(AwarenessUI.Text(remaining < 0 ? "OverBudget" : "Points") + "  " +
+      IntToString(Abs(remaining)) + " / " + IntToString(budget));
   }
 }

@@ -59,7 +59,8 @@ public func GetCost() -> Int32 {
     minimum = ArraySize(costMods) > 0 ? 2 : 0;
   };
 
-  let discounted = Max(minimum, price - Min(4, CeilF(Cast<Float>(price) * 0.25)));
+  let discount: Int32 = Min(4, (price * Training.BonusPercent(system.tier) + 99) / 100);
+  let discounted: Int32 = Max(minimum, price - discount);
   if discounted >= price { 
     return price; 
   };

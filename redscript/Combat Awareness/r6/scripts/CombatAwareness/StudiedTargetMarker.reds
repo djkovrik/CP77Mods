@@ -62,7 +62,7 @@ public final func CAShowStudyMarker() -> Void {
 protected cb func OnGameAttached() -> Bool {
   let result = wrappedMethod();
   let system = AwarenessSystem.Get(this.GetGame());
-  if IsDefined(system) && system.studied == this.GetEntityID() {
+  if IsDefined(system) && system.tier > 0 && system.studied == this.GetEntityID() {
     this.CAShowStudyMarker();
   };
   return result;
