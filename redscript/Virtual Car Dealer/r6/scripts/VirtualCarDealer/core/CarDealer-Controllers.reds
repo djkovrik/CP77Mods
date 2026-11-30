@@ -8,6 +8,7 @@ public class DealerImageController extends inkLogicController {
   private let border: wref<inkBorder>;
   private let bounds: Vector2;
   private let atlas: ResRef;
+  private let displayedAtlas: ResRef;
   private let part: CName;
   private let atlasToken: ref<ResourceToken>;
   private let bitmapToken: ref<ResourceToken>;
@@ -173,10 +174,27 @@ public class DealerImageController extends inkLogicController {
   }
 
   private func ShowImage(size: Vector2) {
-    this.image.SetSize(size);
-    this.image.SetAtlasResource(this.atlas);
-    this.image.SetTexturePart(this.part);
-    this.image.SetVisible(true);
+    let replaceImage: Bool = IsDefined(this.border) && NotEquals(this.displayedAtlas, this.atlas);
+    let image: ref<inkImage> = this.image;
+    if replaceImage {
+      image = new inkImage();
+      DealerWidgets.Center(image);
+      image.SetFitToContent(false);
+      image.SetContentHAlign(inkEHorizontalAlign.Fill);
+      image.SetContentVAlign(inkEVerticalAlign.Fill);
+    };
+
+    image.SetSize(size);
+    image.SetAtlasResource(this.atlas);
+    image.SetTexturePart(this.part);
+    if replaceImage {
+      let holder: ref<inkCompoundWidget> = this.GetRootCompoundWidget();
+      image.Reparent(holder, 0);
+      holder.RemoveChild(this.image);
+      this.image = image;
+      this.displayedAtlas = this.atlas;
+    };
+    image.SetVisible(true);
     
     if IsDefined(this.border) {
       this.border.SetSize(size.X + 4.0, size.Y + 4.0);
