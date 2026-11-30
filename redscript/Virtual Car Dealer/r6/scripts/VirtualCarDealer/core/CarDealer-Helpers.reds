@@ -1,12 +1,17 @@
 import CarDealer.Transactions.VehicleTradeResult
 import CarDealer.Utils.DealerTexts
+import CarDealer.Utils.DealerWidgets
+import CarDealer.Classes.AutofixerItemData
 
 public class VirtualCarDealerSellingPopup {
-  public static func Show(controller: ref<worlduiIGameController>) -> ref<inkGameNotificationToken> {
+  public static func Show(controller: ref<worlduiIGameController>, vehicle: ref<AutofixerItemData>) -> ref<inkGameNotificationToken> {
+    let question = GetLocalizedTextByKey(n"Mod-Car-Dealer-Confirm-Sell");
+    question = StrReplace(question, "{amount}", DealerWidgets.Money(vehicle.price));
+    question = StrReplace(question, "{vehicle}", vehicle.title);
     return GenericMessageNotification.Show(
       controller, 
       GetLocalizedText("LocKey#11447"), 
-      GetLocalizedTextByKey(n"Mod-Car-Dealer-Confirm-Sell"),
+      question,
       GenericMessageNotificationType.YesNo
     );
   }

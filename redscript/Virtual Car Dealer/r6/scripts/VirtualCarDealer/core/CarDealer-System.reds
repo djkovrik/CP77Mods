@@ -533,12 +533,12 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     return true;
   }
 
-  private func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
+  public func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
     this.m_tradeIndex = null;
     this.m_tradeBusy = false;
   }
 
-  private func OnDetach() -> Void {
+  public func OnDetach() -> Void {
     this.m_tradeIndex = null;
     this.m_tradeBusy = false;
   }

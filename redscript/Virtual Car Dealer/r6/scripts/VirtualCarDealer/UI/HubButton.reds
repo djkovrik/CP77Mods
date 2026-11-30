@@ -1,313 +1,164 @@
 import Codeware.UI.*
+import CarDealer.Classes.*
+import CarDealer.Utils.*
 
 public class CustomHubButton extends CustomButton {
-	protected let m_icon: wref<inkImage>;
+  private let m_background: wref<inkRectangle>;
+  private let m_mark: wref<inkRectangle>;
+  private let m_rowActionOutline: wref<inkBorder>;
+  private let m_icon: wref<inkImage>;
+  private let m_selected: Bool;
+  private let m_listRow: Bool;
 
-	protected let m_fluff: wref<inkImage>;
+  protected func CreateWidgets() -> Void {
+    let root: ref<inkCanvas> = new inkCanvas();
+    root.SetName(n"button");
+    root.SetChildOrder(inkEChildOrder.Forward);
+    root.SetSize(260.0, 66.0);
+    root.SetInteractive(true);
+    this.m_background = DealerWidgets.Fill(root, n"MainColors.MildBlue", 0.16);
 
-  protected let m_leftSideBg: wref<inkImage>;
+    let mark: ref<inkRectangle> = new inkRectangle();
+    mark.SetAnchor(inkEAnchor.LeftFillVerticaly);
+    mark.SetWidth(5.0);
+    DealerWidgets.Color(mark, n"MainColors.Blue");
+    mark.Reparent(root, -1);
+    this.m_mark = mark;
 
-  protected let m_leftSideFg: wref<inkImage>;
+    let icon: ref<inkImage> = new inkImage();
+    icon.SetSize(42.0, 42.0);
+    icon.SetAtlasResource(r"base\\gameplay\\gui\\fullscreen\\hub_menu\\hub_atlas.inkatlas");
+    icon.SetAnchor(inkEAnchor.CenterLeft);
+    icon.SetAnchorPoint(0.0, 0.5);
+    icon.SetVisible(false);
+    icon.Reparent(root, -1);
+    this.m_icon = icon;
 
-	protected let m_hover: wref<inkFlex>;
-
-	protected let m_disabledRootAnimDef: ref<inkAnimDef>;
-
-	protected let m_disabledRootAnimProxy: ref<inkAnimProxy>;
-
-	protected let m_hoverFillAnimDef: ref<inkAnimDef>;
-
-	protected let m_hoverFillAnimProxy: ref<inkAnimProxy>;
-
-	protected func CreateWidgets() -> Void {
-		let root: ref<inkCanvas> = new inkCanvas();
-		root.SetName(n"button");
-		root.SetSize(Vector2(500.0, 105.0)); // Big Mode = 160.0
-		root.SetAnchorPoint(Vector2(0.5, 0.5));
-		root.SetInteractive(true);
-
-		let flexContainer: ref<inkFlex> = new inkFlex();
-		flexContainer.SetName(n"flexContainer");
-		flexContainer.SetMargin(inkMargin(15.0, 0.0, 0.0, 0.0));
-		flexContainer.Reparent(root);
-		
-		let background: ref<inkImage> = new inkImage();
-		background.SetName(n"background");
-		background.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-		background.SetTexturePart(n"button_big2_bg");
-		background.SetNineSliceScale(true);
-		background.SetAnchorPoint(Vector2(0.5, 0.5));
-		background.SetOpacity(1.0);
-		background.SetTintColor(HDRColor(0.054902, 0.054902, 0.090196, 1.0));
-		background.SetSize(Vector2(532.0, 345.0));
-		background.Reparent(flexContainer);
-		
-		let frame: ref<inkImage> = new inkImage();
-		frame.SetName(n"frame");
-		frame.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-		frame.SetTexturePart(n"button_big2_fg");
-		frame.SetNineSliceScale(true);
-		frame.SetAnchorPoint(Vector2(0.5, 0.5));
-		frame.SetTintColor(HDRColor(0.411765, 0.086275, 0.090196, 1.0));
-		frame.SetSize(Vector2(532.0, 345.0));
-		frame.Reparent(flexContainer);
-		
-		let backgroundLeftBg: ref<inkImage> = new inkImage();
-		backgroundLeftBg.SetName(n"background_leftBg");
-		backgroundLeftBg.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-		backgroundLeftBg.SetTexturePart(n"item_side_bg");
-		backgroundLeftBg.SetNineSliceScale(true);
-		backgroundLeftBg.SetMargin(inkMargin(-15.0, 0.0, 0.0, 0.0));
-		backgroundLeftBg.SetHAlign(inkEHorizontalAlign.Left);
-		backgroundLeftBg.SetAnchorPoint(Vector2(0.5, 0.5));
-		backgroundLeftBg.SetOpacity(1.0);
-		backgroundLeftBg.SetTintColor(HDRColor(0.411765, 0.086275, 0.090196, 1.0));
-		backgroundLeftBg.SetSize(Vector2(16.0, 345.0));
-		backgroundLeftBg.Reparent(flexContainer);
-		
-		let backgroundLeftFrame: ref<inkImage> = new inkImage();
-		backgroundLeftFrame.SetName(n"background_leftFrame");
-		backgroundLeftFrame.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-		backgroundLeftFrame.SetTexturePart(n"item_side_fg");
-		backgroundLeftFrame.SetNineSliceScale(true);
-		backgroundLeftFrame.SetMargin(inkMargin(-15.0, 0.0, 0.0, 0.0));
-		backgroundLeftFrame.SetHAlign(inkEHorizontalAlign.Left);
-		backgroundLeftFrame.SetAnchorPoint(Vector2(0.5, 0.5));
-		backgroundLeftFrame.SetTintColor(HDRColor(0.411765, 0.086275, 0.090196, 1.0));
-		backgroundLeftFrame.SetSize(Vector2(16.0, 345.0));
-		backgroundLeftFrame.Reparent(flexContainer);
-		
-		let container: ref<inkHorizontalPanel> = new inkHorizontalPanel();
-		container.SetName(n"container");
-		container.SetFitToContent(true);
-		container.SetMargin(inkMargin(0.0, 5.0, 0.0, 0.0));
-		container.SetHAlign(inkEHorizontalAlign.Left);
-		container.SetVAlign(inkEVerticalAlign.Top);
-		container.Reparent(flexContainer);
-		
-		let inkVerticalPanelWidget8: ref<inkVerticalPanel> = new inkVerticalPanel();
-		inkVerticalPanelWidget8.SetName(n"inkVerticalPanelWidget8");
-		inkVerticalPanelWidget8.SetFitToContent(true);
-		inkVerticalPanelWidget8.SetMargin(inkMargin(20.0, 0.0, -10.0, 0.0));
-		inkVerticalPanelWidget8.Reparent(container);
-		
-		let icon: ref<inkImage> = new inkImage();
-		icon.SetName(n"icon");
-		icon.SetAtlasResource(r"base\\gameplay\\gui\\fullscreen\\hub_menu\\hub_atlas.inkatlas");
-		icon.SetHAlign(inkEHorizontalAlign.Center);
-		icon.SetVAlign(inkEVerticalAlign.Center);
-		icon.SetAnchorPoint(Vector2(0.5, 0.5));
-		icon.SetSizeRule(inkESizeRule.Stretch);
-		// icon.SetTintColor(HDRColor(0.368627, 0.964706, 1.0, 1.0));
-		icon.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-		icon.BindProperty(n"tintColor", n"MainColors.Blue");
-		icon.SetSize(Vector2(80.0, 80.0));
-		icon.SetScale(Vector2(0.8, 0.8));
-		icon.Reparent(inkVerticalPanelWidget8);
-		
-		let fluff: ref<inkImage> = new inkImage();
-		fluff.SetName(n"fluff");
-		fluff.SetAtlasResource(r"base\\gameplay\\gui\\common\\icons\\atlas_common.inkatlas");
-		fluff.SetTexturePart(n"fluffcc35_3");
-		fluff.SetFitToContent(true);
-		fluff.SetMargin(inkMargin(0.0, 0.0, 0.0, 16.0));
-		fluff.SetHAlign(inkEHorizontalAlign.Center);
-		fluff.SetVAlign(inkEVerticalAlign.Center);
-		fluff.SetAnchorPoint(Vector2(0.5, 0.5));
-		fluff.SetOpacity(0.8);
-		// fluff.SetTintColor(HDRColor(0.368627, 0.964706, 1.0, 1.0));
-		fluff.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-		fluff.BindProperty(n"tintColor", n"MainColors.Blue");
-		fluff.SetSize(Vector2(90.0, 80.0));
-		fluff.Reparent(inkVerticalPanelWidget8);
-		
-		let label: ref<inkText> = new inkText();
-		label.SetName(n"label");
-		label.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
-		label.SetFontStyle(n"Semi-Bold");
-		label.SetFontSize(48);
-		label.SetLetterCase(textLetterCase.UpperCase);
-		label.SetVerticalAlignment(textVerticalAlignment.Center);
-		label.SetContentHAlign(inkEHorizontalAlign.Center);
-		label.SetContentVAlign(inkEVerticalAlign.Center);
-		label.SetText("STATS");
-		label.SetMargin(inkMargin(20.0, -5.0, 0.0, 0.0));
-		label.SetHAlign(inkEHorizontalAlign.Left);
-		label.SetVAlign(inkEVerticalAlign.Center);
-		// label.SetTintColor(HDRColor(0.368627, 0.964706, 1.0, 1.0));
-		label.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-		label.BindProperty(n"tintColor", n"MainColors.Blue");
-		label.SetSize(Vector2(360.0, 120.0));
-		label.Reparent(container);
-
-		let hoverFrames: ref<inkFlex> = new inkFlex();
-		hoverFrames.SetName(n"hoverFrames");
-		hoverFrames.SetOpacity(0.0);
-		hoverFrames.SetSize(Vector2(100.0, 100.0));
-		hoverFrames.Reparent(flexContainer);
-		
-		let frameHovered: ref<inkImage> = new inkImage();
-		frameHovered.SetName(n"frameHovered");
-		frameHovered.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-		frameHovered.SetTexturePart(n"button_big2_fg");
-		frameHovered.SetNineSliceScale(true);
-		frameHovered.SetAnchorPoint(Vector2(0.5, 0.5));
-		frameHovered.SetTintColor(HDRColor(1.1761, 0.3809, 0.3476, 1.0));
-		frameHovered.SetSize(Vector2(532.0, 345.0));
-		frameHovered.Reparent(hoverFrames);
-		
-		let frameHoveredBg: ref<inkImage> = new inkImage();
-		frameHoveredBg.SetName(n"frameHoveredBg");
-		frameHoveredBg.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-		frameHoveredBg.SetTexturePart(n"button_big2_bg");
-		frameHoveredBg.SetNineSliceScale(true);
-		frameHoveredBg.SetAnchorPoint(Vector2(0.5, 0.5));
-		frameHoveredBg.SetOpacity(0.05);
-		frameHoveredBg.SetTintColor(HDRColor(1.1761, 0.3809, 0.3476, 1.0));
-		frameHoveredBg.SetSize(Vector2(532.0, 345.0));
-		frameHoveredBg.Reparent(hoverFrames);
-		
-		let backgroundLeftHover: ref<inkImage> = new inkImage();
-		backgroundLeftHover.SetName(n"background_leftHover");
-		backgroundLeftHover.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-		backgroundLeftHover.SetTexturePart(n"item_side_fg");
-		backgroundLeftHover.SetNineSliceScale(true);
-		backgroundLeftHover.SetMargin(inkMargin(-15.0, 0.0, 0.0, 0.0));
-		backgroundLeftHover.SetHAlign(inkEHorizontalAlign.Left);
-		backgroundLeftHover.SetAnchorPoint(Vector2(0.5, 0.5));
-		backgroundLeftHover.SetTintColor(HDRColor(1.1761, 0.3809, 0.3476, 1.0));
-		backgroundLeftHover.SetSize(Vector2(16.0, 345.0));
-		backgroundLeftHover.Reparent(hoverFrames);
-		
-		let backgroundLeftBg: ref<inkImage> = new inkImage();
-		backgroundLeftBg.SetName(n"background_leftBg");
-		backgroundLeftBg.SetAtlasResource(r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
-		backgroundLeftBg.SetTexturePart(n"item_side_bg");
-		backgroundLeftBg.SetNineSliceScale(true);
-		backgroundLeftBg.SetMargin(inkMargin(-15.0, 0.0, 0.0, 0.0));
-		backgroundLeftBg.SetHAlign(inkEHorizontalAlign.Left);
-		backgroundLeftBg.SetAnchorPoint(Vector2(0.5, 0.5));
-		backgroundLeftBg.SetOpacity(1.0); // Big Mode = 0.05
-		backgroundLeftBg.SetTintColor(HDRColor(1.1761, 0.3809, 0.3476, 1.0));
-		backgroundLeftBg.SetSize(Vector2(16.0, 345.0));
-		backgroundLeftBg.Reparent(hoverFrames);
-
-		let minSize: ref<inkRectangle> = new inkRectangle();
-		minSize.SetName(n"minSize");
-		minSize.SetVisible(false);
-		minSize.SetAffectsLayoutWhenHidden(true);
-		minSize.SetHAlign(inkEHorizontalAlign.Left);
-		minSize.SetVAlign(inkEVerticalAlign.Center);
-		minSize.SetSize(Vector2(485.0, 100.0));
-		minSize.Reparent(flexContainer);
-
-		this.m_root = root;
-		this.m_label = label;
-		this.m_icon = icon;
-		this.m_fluff = fluff;
-		this.m_hover = hoverFrames;
-    this.m_leftSideBg = backgroundLeftBg;
-    this.m_leftSideFg = backgroundLeftFrame;
-
-		this.SetRootWidget(root);
-	}
-
-	protected func CreateAnimations() -> Void {
-		let disabledRootAlphaAnim: ref<inkAnimTransparency> = new inkAnimTransparency();
-		disabledRootAlphaAnim.SetStartTransparency(1.0);
-		disabledRootAlphaAnim.SetEndTransparency(0.3);
-		disabledRootAlphaAnim.SetDuration(this.m_useAnimations ? 0.05 : 0.0001);
-
-		this.m_disabledRootAnimDef = new inkAnimDef();
-		this.m_disabledRootAnimDef.AddInterpolator(disabledRootAlphaAnim);
-
-		let hoverFillAlphaAnim: ref<inkAnimTransparency> = new inkAnimTransparency();
-		hoverFillAlphaAnim.SetStartTransparency(0.0);
-		hoverFillAlphaAnim.SetEndTransparency(1.0);
-		hoverFillAlphaAnim.SetDuration(this.m_useAnimations ? 0.2 : 0.0001);
-
-		this.m_hoverFillAnimDef = new inkAnimDef();
-		this.m_hoverFillAnimDef.AddInterpolator(hoverFillAlphaAnim);
-	}
-
-	protected func ApplyDisabledState() -> Void {
-		let reverseAnimOpts: inkAnimOptions;
-		reverseAnimOpts.playReversed = !this.m_isDisabled;
-
-		this.m_disabledRootAnimProxy.Stop();
-		this.m_disabledRootAnimProxy = this.m_root.PlayAnimationWithOptions(this.m_disabledRootAnimDef, reverseAnimOpts);
-	}
-
-	protected func ApplyHoveredState() -> Void {
-		let reverseAnimOpts: inkAnimOptions;
-		reverseAnimOpts.playReversed = !this.m_isHovered || this.m_isDisabled;
-
-		this.m_hoverFillAnimProxy.Stop();
-		this.m_hoverFillAnimProxy = this.m_hover.PlayAnimationWithOptions(this.m_hoverFillAnimDef, reverseAnimOpts);
-	}
-
-	protected func ApplyPressedState() -> Void {
-		
-	}
-
-	public func SetIcon(icon: CName) -> Void {
-		this.m_icon.SetTexturePart(icon);
-
-		if NotEquals(icon, n"") {
-			this.m_icon.SetVisible(true);
-		} else {
-			this.m_icon.SetVisible(false);
-			this.m_fluff.SetVisible(false);
-		}
-	}
-
-	public func SetIcon(icon: CName, atlas: ResRef) -> Void {
-		this.m_icon.SetAtlasResource(atlas);
-		this.SetIcon(icon);
-	}
-
-  public func SetTextColor(colorName: CName) -> Void {
-    this.m_label.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-    this.m_label.BindProperty(n"tintColor", colorName);
+    this.m_label = DealerWidgets.Text(root, "", 42, n"MainColors.White");
+    DealerWidgets.Center(this.m_label);
+    this.m_root = root;
+    this.SetRootWidget(root);
   }
 
-  public func SetHoverColor(colorName: CName) -> Void {
-    let root: ref<inkCompoundWidget> = this.m_hover;
-    let numChildren: Int32 = root.GetNumChildren();
-    let child: ref<inkImage>;
-    let i: Int32 = 0;
-    while i < numChildren {
-      child = root.GetWidget(i) as inkImage;
-      child.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-      child.BindProperty(n"tintColor", colorName);
-      i += 1;
+  protected func ApplyHoveredState() -> Void {
+    let active = !this.m_isDisabled && this.m_isHovered;
+    this.m_background.SetOpacity(active ? 0.63 : (this.m_selected ? 0.42 : (this.m_listRow ? 0.0 : 0.16)));
+    this.m_mark.SetVisible(this.m_selected);
+    if IsDefined(this.m_rowActionOutline) { 
+      this.m_rowActionOutline.SetVisible(active); 
     };
   }
 
-  public func SetFluffColor(colorName: CName) -> Void {
-    this.m_fluff.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-    this.m_fluff.BindProperty(n"tintColor", colorName);
+  protected func ApplyDisabledState() -> Void {
+    this.m_root.SetOpacity(this.m_isDisabled ? 0.62 : 1.0);
+    this.ApplyHoveredState();
   }
 
-  public func SetLeftSideColor(colorName: CName) -> Void {
-    this.m_leftSideBg.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-    this.m_leftSideBg.BindProperty(n"tintColor", colorName);
-    this.m_leftSideFg.SetStyle(r"base\\gameplay\\gui\\common\\main_colors.inkstyle");
-    this.m_leftSideFg.BindProperty(n"tintColor", colorName);
+  protected cb func OnHoverOver(evt: ref<inkPointerEvent>) -> Bool {
+    if !this.m_isHovered && !this.m_isDisabled && this.m_useSounds && !IsDefined(this.m_rowActionOutline) {
+      this.PlaySound(n"Button", n"OnHover");
+    };
+    this.SetHoveredState(true);
   }
 
-  public func SetHoveredState(isHovered: Bool) {
-    super.SetHoveredState(isHovered);
+  public func PlaySound(widgetName: CName, eventName: CName, opt actionKey: CName) {
+    let hover = Equals(eventName, n"OnHover");
+    if Equals(widgetName, n"Button") && (hover || Equals(eventName, n"OnPress")) {
+      DealerWidgets.PlayMenuSound(hover ? n"ui_menu_hover" : n"ui_menu_onpress");
+    } else {
+      super.PlaySound(widgetName, eventName, actionKey);
+    };
   }
 
-  public func SetDisabledState(isDisabled: Bool) {
-    super.SetDisabledState(isDisabled);
+  public func ResetInteraction() {
+    this.SetPressedState(false);
+    this.SetHoveredState(false);
   }
 
-	public static func Create() -> ref<CustomHubButton> {
-		let self: ref<CustomHubButton> = new CustomHubButton();
-		self.CreateInstance();
+  public func SetRowAction() {
+    let outline = new DealerBorder();
+    outline.SetAnchor(inkEAnchor.Fill);
+    outline.SetThickness(2.0);
+    outline.SetInteractive(false);
+    
+    DealerWidgets.Color(outline, n"MainColors.Blue");
+    
+    outline.SetVisible(false);
+    outline.Reparent(this.m_root, -1);
+    
+    this.m_rowActionOutline = outline;
+  }
 
-		return self;
-	}
+  public func SetListRow() {
+    this.m_listRow = true;
+    this.ApplyHoveredState();
+  }
+
+  public func SetSoundOwner(owner: ref<inkGameController>) {
+    this.SetGameController(owner);
+  }
+
+  public func Select(selected: Bool) {
+    this.m_selected = selected;
+    this.ApplyHoveredState();
+  }
+
+  public func SetTextColor(colorName: CName) { 
+    DealerWidgets.Color(this.m_label, colorName); 
+  }
+
+  public func SetHoverColor(colorName: CName) { 
+    DealerWidgets.Color(this.m_background, colorName); 
+  }
+
+  public func SetFluffColor(colorName: CName) { 
+    DealerWidgets.Color(this.m_mark, colorName); 
+  }
+
+  public func SetLeftSideColor(colorName: CName) { 
+    DealerWidgets.Color(this.m_mark, colorName); 
+  }
+
+  public func SetIcon(icon: CName) {
+    this.m_icon.SetTexturePart(icon);
+    this.m_icon.SetVisible(IsNameValid(icon));
+  }
+
+  public func SetIcon(icon: CName, atlas: ResRef) {
+    this.m_icon.SetAtlasResource(atlas);
+    this.SetIcon(icon);
+  }
+
+  public func SetArrow(previous: Bool) {
+    this.SetIcon(previous ? n"arrow_left_bg" : n"arrow_right_bg", r"base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas");
+    this.m_icon.SetSize(28.0, 27.0);
+    DealerWidgets.Center(this.m_icon);
+    DealerWidgets.Color(this.m_icon, n"MainColors.White");
+  }
+
+  public func SetHoveredState(hovered: Bool) { 
+    super.SetHoveredState(hovered); 
+  }
+
+  public func SetDisabledState(disabled: Bool) { 
+    super.SetDisabledState(disabled); 
+  }
+
+  public static func Create() -> ref<CustomHubButton> {
+    let self: ref<CustomHubButton> = new CustomHubButton();
+    self.CreateInstance();
+    return self;
+  }
+
+  public static func Add(parent: ref<inkCompoundWidget>, name: CName, value: String, x: Float, y: Float, width: Float, height: Float, owner: ref<IScriptable>, callback: CName) -> ref<CustomHubButton> {
+    let button: ref<CustomHubButton> = CustomHubButton.Create();
+    button.SetName(name);
+    button.SetText(value);
+    button.SetPosition(x, y);
+    button.GetRootWidget().SetSize(width, height);
+    button.ToggleSounds(true);
+    button.RegisterToCallback(n"OnBtnClick", owner, callback);
+    button.Reparent(parent, owner as inkGameController);
+    return button;
+  }
 }
