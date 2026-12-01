@@ -137,6 +137,16 @@ CombatAwareness.PreparedScript:
     description: LocKey#Mod-CombatAwareness-PreparedScript-Desc
     iconPath: memory_replenishment
 
+CombatAwareness.TutorialPrepare:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/tutorial.inkatlas"
+  atlasPartName: n"prepare"
+
+CombatAwareness.TutorialStudy:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/tutorial.inkatlas"
+  atlasPartName: n"study_target"
+
 CombatAwareness.PrepareRing:
   $type: UIIcon
   atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"

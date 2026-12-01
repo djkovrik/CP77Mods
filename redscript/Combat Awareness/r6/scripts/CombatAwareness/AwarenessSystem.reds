@@ -4,6 +4,11 @@ public class AwarenessSystem extends ScriptableSystem {
   public persistent let layout: Int32;
   public persistent let spent: Int32;
   public persistent let studied: EntityID;
+  private persistent let tutorialPage: Int32;
+
+  public let tutorialUI: wref<PopupsManager>;
+  private let tutorial: ref<IntroTutorial>;
+  private let tutorialTimer: DelayID;
 
   private persistent let group: CName;
   private persistent let anchor: Vector4;
@@ -44,6 +49,7 @@ public class AwarenessSystem extends ScriptableSystem {
 
   private func OnPlayerDetach(request: ref<PlayerDetachRequest>) -> Void {
     if request.owner == this.player {
+      this.CancelTutorial();
       this.Interrupt();
       this.CancelReactionTimer();
       this.tier = 0;
@@ -84,6 +90,7 @@ public class AwarenessSystem extends ScriptableSystem {
   }
 
   private func Restore() -> Void {
+    this.CancelTutorial();
     this.Interrupt();
     this.CancelReactionTimer();
 
@@ -123,6 +130,11 @@ public class AwarenessSystem extends ScriptableSystem {
 
     let previousTier = this.tier;
     this.tier = tier;
+    if tier > 0 {
+      this.ScheduleTutorial();
+    } else {
+      this.CancelTutorial();
+    };
 
     let profiles: array<Int32>;
     if restoring { 
@@ -179,6 +191,73 @@ public class AwarenessSystem extends ScriptableSystem {
     if IsDefined(this.scanner) { 
       this.scanner.CAObserve(); 
     };
+  }
+
+  public func ScheduleTutorial() -> Void {
+    if this.tutorialPage >= 2 
+      || this.tier <= 0 
+      || !IsDefined(this.player)
+      || !IsDefined(this.tutorialUI) 
+      || IsDefined(this.tutorial) {
+        return;
+    };
+
+    this.tutorial = new IntroTutorial();
+    this.tutorial.system = this;
+    this.tutorialTimer = GameInstance.GetDelaySystem(this.GetGameInstance()).DelayScriptableSystemRequest(this.GetClassName(), this.tutorial, 0.5, true);
+  }
+
+  public func CancelTutorial() -> Void {
+    let request = this.tutorial;
+    if !IsDefined(request) { 
+      return;
+    };
+
+    this.tutorial = null;
+    if IsDefined(request.token) {
+      request.token.TriggerCallback(null);
+      request.token = null;
+    } else {
+      GameInstance.GetDelaySystem(this.GetGameInstance()).CancelDelay(this.tutorialTimer);
+    };
+  }
+
+  private func OnIntroTutorial(request: ref<IntroTutorial>) -> Void {
+    if request != this.tutorial { 
+      return; 
+    };
+
+    if this.tier <= 0 || !IsDefined(this.player) || !IsDefined(this.tutorialUI) {
+      this.tutorial = null;
+      return;
+    };
+
+    let gi = this.GetGameInstance();
+    let setting = GameInstance.GetSettingsSystem(gi).GetVar(n"/gameplay/misc", n"Tutorials") as ConfigVarBool;
+    if IsDefined(setting) && !setting.GetValue() {
+      this.tutorial = null;
+      return;
+    };
+
+    if GameInstance.GetQuestsSystem(gi).GetFact(n"disable_tutorials") == 0
+      && this.tutorialUI.CACanShowTutorial(this.player) {
+        this.tutorialUI.CAShowTutorial(request, this.tutorialPage);
+    };
+
+    if !IsDefined(request.token) && this.tutorial == request {
+      this.tutorialTimer = GameInstance.GetDelaySystem(gi).DelayScriptableSystemRequest(this.GetClassName(), request, 2.0, true);
+    };
+  }
+
+  public func FinishTutorialPage(request: ref<IntroTutorial>, confirmed: Bool) -> Void {
+    if this.tutorial != request { return; };
+    this.tutorial = null;
+    
+    if confirmed { 
+      this.tutorialPage += 1; 
+    };
+
+    this.ScheduleTutorial();
   }
 
   public func CanConfirm(mask: Int32) -> Bool {
