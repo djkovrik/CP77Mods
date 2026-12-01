@@ -6,29 +6,76 @@ private let caStudyMarker: NewMappinID;
 class StudiedMarkerData extends MappinScriptData {}
 
 @addField(QuestMappinController)
-private let caStudyDot: ref<inkCircle>;
+private let caStudyGlyph: ref<inkCanvas>;
+
+@addMethod(QuestMappinController)
+public final func CAIsStudyMarker() -> Bool {
+  let pin = this.GetMappin();
+  return IsDefined(pin) && IsDefined(pin.GetScriptData() as StudiedMarkerData);
+}
+
+@wrapMethod(BaseMappinBaseController)
+public func GetWidgetForNameplateSlot() -> wref<inkWidget> {
+  let quest: ref<QuestMappinController> = this as QuestMappinController;
+  if IsDefined(quest) && quest.CAIsStudyMarker() { 
+    return null; 
+  };
+
+  return wrappedMethod();
+}
+
+// keep study marker on its npc nameplate
+@wrapMethod(QuestMappinController)
+protected cb func OnNameplate(isNameplateVisible: Bool, nameplateController: wref<NpcNameplateGameController>) -> Bool {
+  return wrappedMethod(isNameplateVisible && !this.CAIsStudyMarker(), nameplateController);
+}
 
 @wrapMethod(QuestMappinController)
 protected cb func OnIntro() -> Bool {
   let result = wrappedMethod();
-  let studied = IsDefined(this.m_mappin.GetScriptData() as StudiedMarkerData);
-  if !studied && !IsDefined(this.caStudyDot) { return result; };
+  let studied = this.CAIsStudyMarker();
+  if !studied && (!IsDefined(this.caStudyGlyph) || !this.caStudyGlyph.IsVisible()) { 
+    return result; 
+  };
+
   let art = this.GetWidget(n"Canvas");
   let arrow = this.GetWidget(n"Arrow");
-  if !IsDefined(art) || !IsDefined(arrow) { return result; };
+  if !IsDefined(art) || !IsDefined(arrow) { 
+    return result; 
+  };
+  
   art.SetOpacity(studied ? 0.0 : 1.0);
   arrow.SetOpacity(studied ? 0.0 : 1.0);
-  if !IsDefined(this.caStudyDot) {
-    this.caStudyDot = new inkCircle();
-    this.caStudyDot.SetSize(14.0, 14.0);
-    this.caStudyDot.SetAnchor(inkEAnchor.Centered);
-    this.caStudyDot.SetAnchorPoint(Vector2(0.5, 0.5));
-    this.caStudyDot.SetTranslation(Vector2(27.0, -14.0));
-    // TODO: replace with MainColors binding
-    this.caStudyDot.SetTintColor(HDRColor(0.30, 0.95, 1.0, 1.0));
-    this.caStudyDot.Reparent(this.m_root);
+  if !IsDefined(this.caStudyGlyph) {
+    this.caStudyGlyph = new inkCanvas();
+    this.caStudyGlyph.SetSize(20.0, 20.0);
+    
+    AwarenessUI.Center(this.caStudyGlyph, this.m_root, -5.0, -24.0);
+    AwarenessUI.Corners(this.caStudyGlyph, 9.0, 4.5, n"MainColors.Black");
+    
+    let face: ref<inkCanvas> = new inkCanvas();
+    face.SetSize(18.0, 18.0);
+    AwarenessUI.Center(face, this.caStudyGlyph, 0.0, 0.0);
+    AwarenessUI.Corners(face, 7.0, 2.5, n"MainColors.Blue");
+    
+    let outline: ref<inkCircle> = new inkCircle();
+    outline.SetSize(7.0, 7.0);
+    AwarenessUI.BindTint(outline, n"MainColors.Black");
+    AwarenessUI.Center(outline, face, 0.0, 0.0);
+    
+    let dot: ref<inkCircle> = new inkCircle();
+    dot.SetSize(4.5, 4.5);
+    AwarenessUI.BindTint(dot, n"MainColors.Blue");
+    AwarenessUI.Center(dot, face, 0.0, 0.0);
   };
-  this.caStudyDot.SetVisible(studied);
+
+  this.caStudyGlyph.SetVisible(studied);
+
+  if studied {
+    this.SetProjectToScreenSpace(true);
+    this.OverrideScaleByDistance(true);
+  };
+
   return result;
 }
 

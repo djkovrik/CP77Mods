@@ -137,6 +137,46 @@ CombatAwareness.PreparedScript:
     description: LocKey#Mod-CombatAwareness-PreparedScript-Desc
     iconPath: memory_replenishment
 
+CombatAwareness.PrepareRing:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"ring"
+
+CombatAwareness.PrepareRim:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"rim"
+
+CombatAwareness.PrepareHub:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"hub"
+
+CombatAwareness.PrepareFocus:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"focus"
+
+CombatAwareness.PrepareCheck:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"check"
+
+CombatAwareness.PreparePointer:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"pointer"
+
+CombatAwareness.PrepareDetailsFill:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"detailsfill"
+
+CombatAwareness.PrepareDetailsBorder:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"detailsborder"
+
 CombatAwareness.StudiedTargetMappin:
   $type: MappinDefinition
   possibleVariants: [Mappins.AimVariant]

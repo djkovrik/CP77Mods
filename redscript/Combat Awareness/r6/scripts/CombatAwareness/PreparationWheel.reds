@@ -64,10 +64,15 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
       system.Confirm(draft);
     } else {
       this.playerPuppet.caEditing = true;
-      this.caPanel = new PreparationPanel();
-      this.caPanel.Init(this.GetRootCompoundWidget());
-      this.caPanel.draft = system.layout;
-      this.caPanel.Refresh(system);
+      let panel: ref<PreparationPanel> = new PreparationPanel();
+      panel.Init(this);
+      let angle: Float = this.ConvertVectorToAngle(this.quickSlotBlackboard.GetVector4(this.QuickSlotBlackboardDef.leftStick));
+      if angle >= 0.0 { 
+        panel.selected = PreparationPanel.Slot(angle); 
+      };
+      panel.draft = system.layout;
+      panel.Refresh(system);
+      this.caPanel = panel;
     };
 
     return true;
@@ -100,10 +105,9 @@ protected cb func OnRadialAngleChanged(v: Vector4) -> Bool {
     let degrees = this.ConvertVectorToAngle(v);
 
     if degrees >= 0.0 {
-      let slot = FloorF(degrees * 7.0 / 360.0 + 0.5) % 7;
+      let slot = PreparationPanel.Slot(degrees);
       if slot != this.caPanel.selected {
-        this.caPanel.selected = slot;
-        this.caPanel.Refresh(AwarenessSystem.Get(this.playerPuppet.GetGame()));
+        this.caPanel.Focus(slot);
       };
     };
 
