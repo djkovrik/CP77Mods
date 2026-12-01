@@ -191,8 +191,10 @@ class PreparationPanel {
       let bit = Training.Bit(i);
       let assigned = (this.draft & bit) != 0;
       let available = assigned || Training.Cost(i) <= this.remaining;
-      sector.icon.SetOpacity(available ? 1.0 : 0.6);
-      sector.price.SetOpacity(available ? 1.0 : 0.6);
+      let opacity: Float = available ? 1.0 : 0.25;
+      sector.icon.SetOpacity(opacity);
+      sector.name.SetOpacity(opacity);
+      sector.price.SetOpacity(opacity);
       sector.check.SetVisible(assigned);
       sector.spent.SetVisible(assigned && (this.spent & bit) != 0);
       i += 1;
@@ -216,7 +218,7 @@ class PreparationPanel {
     };
 
     if IsDefined(this.confirmHint) { 
-      this.confirmHint.SetOpacity(excess ? 0.4 : 1.0); 
+      this.confirmHint.SetOpacity(excess ? 0.25 : 1.0); 
     };
 
     this.Focus(this.selected);
@@ -247,7 +249,7 @@ class PreparationPanel {
     
     if IsDefined(this.toggleHint) {
       (this.toggleHint.GetController() as ButtonHintListItem).SetData(n"SelectWheelItem", AwarenessUI.Text(assigned ? "Remove" : "Add"));
-      this.toggleHint.SetOpacity(assigned || missing <= 0 ? 1.0 : 0.4);
+      this.toggleHint.SetOpacity(assigned || missing <= 0 ? 1.0 : 0.25);
     };
   }
 }
