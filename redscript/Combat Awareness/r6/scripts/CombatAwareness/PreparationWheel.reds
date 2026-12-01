@@ -60,6 +60,7 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
     if IsDefined(this.caPanel) {
       let draft = this.caPanel.draft;
       if !system.CanConfirm(draft) { return true; }
+      GameObject.PlaySoundEvent(this.playerPuppet, n"ui_menu_onpress");
       this.Shutdown();
       system.Confirm(draft);
     } else {
@@ -84,6 +85,7 @@ protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsu
       let system = AwarenessSystem.Get(this.playerPuppet.GetGame());
       if (this.caPanel.draft & Training.Bit(this.caPanel.selected)) != 0 || system.CanConfirm(mask) {
         this.caPanel.draft = mask;
+        GameObject.PlaySoundEvent(this.playerPuppet, n"ui_menu_onpress");
         this.caPanel.Refresh(system);
       };
     };
@@ -108,6 +110,7 @@ protected cb func OnRadialAngleChanged(v: Vector4) -> Bool {
       let slot = PreparationPanel.Slot(degrees);
       if slot != this.caPanel.selected {
         this.caPanel.Focus(slot);
+        this.PlaySound(n"Button", n"OnHover");
       };
     };
 
