@@ -162,6 +162,11 @@ CombatAwareness.PrepareHub:
   atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
   atlasPartName: n"hub"
 
+CombatAwareness.PrepareFocusFill:
+  $type: UIIcon
+  atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"
+  atlasPartName: n"focusfill"
+
 CombatAwareness.PrepareFocus:
   $type: UIIcon
   atlasResourcePath: r"djkovrik/combatawareness/ui/prepare_dial.inkatlas"

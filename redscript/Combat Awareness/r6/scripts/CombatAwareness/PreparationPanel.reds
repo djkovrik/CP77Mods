@@ -123,20 +123,22 @@ class PreparationPanel {
 
     PreparationPanel.DialLayer(controller, this.root, t"CombatAwareness.PrepareHub", 500.0, 500.0, 0.0, 0.0, n"MainColors.Black", 0.72);
     PreparationPanel.DialLayer(controller, this.root, t"CombatAwareness.PrepareRing", 1280.0, 1280.0, 0.0, 0.0, n"MainColors.Fullscreen_PrimaryBackgroundDarkest", 0.93);
-    PreparationPanel.DialLayer(controller, this.root, t"CombatAwareness.PrepareRim", 1280.0, 1280.0, 0.0, 0.0, n"MainColors.MildRed", 0.93);
-    
-    i = 0;
-    while i < 7 {
-      this.AddSector(i, controller);
-      i += 1;
-    };
 
     this.focus = new inkCanvas();
     this.focus.SetSize(1220.0, 1220.0);
     AwarenessUI.Center(this.focus, this.root, 0.0, 0.0);
     this.focus.SetRenderTransformPivot(0.5, 0.5);
+    PreparationPanel.DialLayer(controller, this.focus, t"CombatAwareness.PrepareFocusFill", 512.5, 370.0, 0.0, -405.0, n"MainColors.Blue", 0.25);
     PreparationPanel.DialLayer(controller, this.focus, t"CombatAwareness.PrepareFocus", 540.0, 90.0, 0.0, -575.0, n"MainColors.Blue", 1.0);
     PreparationPanel.DialLayer(controller, this.focus, t"CombatAwareness.PreparePointer", 36.0, 18.0, 0.0, -236.0, n"MainColors.Blue", 1.0);
+
+    PreparationPanel.DialLayer(controller, this.root, t"CombatAwareness.PrepareRim", 1280.0, 1280.0, 0.0, 0.0, n"MainColors.MildRed", 0.93);
+
+    i = 0;
+    while i < 7 {
+      this.AddSector(i, controller);
+      i += 1;
+    };
 
     this.budgetLabel = AwarenessUI.Label(this.root, 0.0, -78.0, 38);
     this.balance = AwarenessUI.Label(this.root, 0.0, 0.0, 96, n"MainColors.Blue");
