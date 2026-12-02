@@ -1,0 +1,464 @@
+{
+  "Header": {
+    "WolvenKitVersion": "8.6.0-nightly.2022-03-24",
+    "WKitJsonVersion": "0.0.1",
+    "GameVersion": 1500,
+    "ExportedDateTime": "2022-03-27T09:06:47.1077346Z",
+    "DataType": "CR2W"
+  },
+  "Data": {
+    "Version": 195,
+    "BuildVersion": 0,
+    "RootChunk": {
+      "Type": "JsonResource",
+      "Properties": {
+        "cookingPlatform": "PLATFORM_PC",
+        "root": {
+          "HandleId": "0",
+          "Data": {
+            "Type": "localizationPersistenceOnScreenEntries",
+            "Properties": {
+              "entries": [
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Prepare",
+                    "femaleVariant": "Подготовка"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Points",
+                    "femaleVariant": "Очков свободно"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Spent",
+                    "femaleVariant": "Потрачено"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Study",
+                    "femaleVariant": "Изучить цель"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-ClearStudy",
+                    "femaleVariant": "Снять изучение"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Studied",
+                    "femaleVariant": "Цель изучена"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Offline",
+                    "femaleVariant": "Связи с охраной нет"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Jammed",
+                    "femaleVariant": "Канал заглушен"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Connected",
+                    "femaleVariant": "Канал охраны открыт"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Stationary",
+                    "femaleVariant": "Объектив неподвижен"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TurnLeft",
+                    "femaleVariant": "Объектив уходит влево"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TurnRight",
+                    "femaleVariant": "Объектив уходит вправо"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Sent",
+                    "femaleVariant": "Позиция передана"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Attempt",
+                    "femaleVariant": "Пытается передать"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Detecting",
+                    "femaleVariant": "Обнаруживает Ви"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Above",
+                    "femaleVariant": "выше"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Below",
+                    "femaleVariant": "ниже"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Left",
+                    "femaleVariant": "слева"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Right",
+                    "femaleVariant": "справа"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Ahead",
+                    "femaleVariant": "впереди"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Behind",
+                    "femaleVariant": "сзади"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Metres",
+                    "femaleVariant": "м"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-ThreatDetection",
+                    "femaleVariant": "Разведка угрозы"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-ThreatDetection-Desc",
+                    "femaleVariant": "Сканируй охранника, чтобы проверить его радиоканал, или камеру — чтобы увидеть, куда смотрит объектив. Если камера уже засекла Ви, покажет направление и успела ли она передать позицию."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-InitiativeReaction",
+                    "femaleVariant": "Реакция на обнаружение"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-InitiativeReaction-Desc",
+                    "femaleVariant": "Первый уклон или рывок на земле в течение 3 секунд после первого полного обнаружения позволит тебе переместиться заметно дальше обычного."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PrecisionAttack",
+                    "femaleVariant": "Точность"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PrecisionAttack-Desc",
+                    "femaleVariant": "В прицеле горизонтальный и вертикальный разброс падают на 25%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-SpotWeakness",
+                    "femaleVariant": "Изученная цель"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-SpotWeakness-Desc",
+                    "femaleVariant": "Изучи врага в сканере. Первый прямой удар по нему наносит на 25% больше урона — в том числе дробины из того же патрона."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-DamageDeflection",
+                    "femaleVariant": "Страховка первого удара"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-DamageDeflection-Desc",
+                    "femaleVariant": "Первый вражеский удар, пробивший адреналин, отнимает на 25% меньше обычного здоровья."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-FumbleRecovery",
+                    "femaleVariant": "Восстановление после ошибки"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-FumbleRecovery-Desc",
+                    "femaleVariant": "Один раз за бой: пустой спуск при наличии патронов в запасе сокращает основную фазу перезарядки на 50%. Тот же заряд ускоряет подъем после вражеского нокдауна на 50%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PreparedScript",
+                    "femaleVariant": "Подготовленный скрипт"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PreparedScript-Desc",
+                    "femaleVariant": "Первый оплаченный быстрый взлом изученной цели стоит на 25% дешевле. Скидка округляется вверх до целой единицы RAM, максимум 4. Оплата здоровьем заряд не снимает."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Coprocessor",
+                    "femaleVariant": "Тактический сопроцессор"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-CoprocessorDesc",
+                    "femaleVariant": "Сшивает данные оптики с боевой телеметрией. Ви сам расставляет приоритеты в колесе подготовки."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-CoprocessorPlan4",
+                    "femaleVariant": "Дает 4 очка подготовки. Открывает все семь специализаций в оружейном колесе и изучение цели в сканере."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-CoprocessorPlan5",
+                    "femaleVariant": "Дает 5 очков подготовки. Открывает все семь специализаций в оружейном колесе и изучение цели в сканере."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-CoprocessorPlan6",
+                    "femaleVariant": "Дает 6 очков подготовки. Открывает все семь специализаций в оружейном колесе и изучение цели в сканере."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-OverBudget",
+                    "femaleVariant": "Сними лишние очки"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PrecisionAttack-DescT2",
+                    "femaleVariant": "В прицеле горизонтальный и вертикальный разброс падают на 20%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-SpotWeakness-DescT2",
+                    "femaleVariant": "Изучи врага в сканере. Первый прямой удар по нему наносит на 20% больше урона — в том числе дробины из того же патрона."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-DamageDeflection-DescT2",
+                    "femaleVariant": "Первый вражеский удар, пробивший адреналин, отнимает на 20% меньше обычного здоровья."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-FumbleRecovery-DescT2",
+                    "femaleVariant": "Один раз за бой: пустой спуск при наличии патронов в запасе сокращает основную фазу перезарядки на 40%. Тот же заряд ускоряет подъем после вражеского нокдауна на 40%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PreparedScript-DescT2",
+                    "femaleVariant": "Первый оплаченный быстрый взлом изученной цели стоит на 20% дешевле. Скидка округляется вверх до целой единицы RAM, максимум 4. Оплата здоровьем заряд не снимает."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PrecisionAttack-DescT3",
+                    "femaleVariant": "В прицеле горизонтальный и вертикальный разброс падают на 22%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-SpotWeakness-DescT3",
+                    "femaleVariant": "Изучи врага в сканере. Первый прямой удар по нему наносит на 22% больше урона - в том числе дробины из того же патрона."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-DamageDeflection-DescT3",
+                    "femaleVariant": "Первый вражеский удар, пробивший адреналин, отнимает на 22% меньше обычного здоровья."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-FumbleRecovery-DescT3",
+                    "femaleVariant": "Один раз за бой: пустой спуск при наличии патронов в запасе сокращает основную фазу перезарядки на 45%. Тот же заряд ускоряет подъем после вражеского нокдауна на 45%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PreparedScript-DescT3",
+                    "femaleVariant": "Первый оплаченный быстрый взлом изученной цели стоит на 22% дешевле. Скидка округляется вверх до целой единицы RAM, максимум 4. Оплата здоровьем заряд не снимает."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Add",
+                    "femaleVariant": "Вложить"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Remove",
+                    "femaleVariant": "Снять"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Confirm",
+                    "femaleVariant": "Подтвердить"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Cancel",
+                    "femaleVariant": "Отменить"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Missing",
+                    "femaleVariant": "Не хватает очков: {points}"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Allocated",
+                    "femaleVariant": "Вложено {used} · Бюджет {budget}"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TutorialPrepareTitle",
+                    "femaleVariant": "Тактический сопроцессор (1/2)"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TutorialPrepareText",
+                    "femaleVariant": "Открой оружейное колесо и выбери \"Подготовка\". В центре — остаток очков, в каждом секторе — цена специализации. Распредели очки и нажми \"Подтвердить\".\n\nПлан сохраняется между боями. Вне боя можно перекинуть очки сразу. В бою смена занимает две секунды — выстрел, уклон или ранение ее прервут."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TutorialStudyTitle",
+                    "femaleVariant": "Изучение цели (2/2)"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TutorialStudyText",
+                    "femaleVariant": "Наведи сканер на врага и выбери \"Изучить цель\". Над ним появится метка. Чтобы перенести ее - просто изучи другого.\n\nВ колесе можно взять один или оба бонуса под эту цель. \"Изученная цель\" усиливает первое прямое попадание. \"Подготовленный скрипт\" снижает стоимость первого подходящего быстрого взлома. Каждый бонус срабатывает один раз за столкновение."
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "EmbeddedFiles": []
+  }
+}

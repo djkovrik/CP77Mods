@@ -1,0 +1,10 @@
+djkovrik\combatawareness\localization\en-us\onscreens.json
+djkovrik\combatawareness\localization\ru-ru\onscreens.json
+djkovrik\combatawareness\ui\prepare_dial_1080p.xbm
+djkovrik\combatawareness\ui\prepare_dial.inkatlas
+djkovrik\combatawareness\ui\prepare_dial.xbm
+djkovrik\combatawareness\ui\prepare.inkshapecollection
+djkovrik\combatawareness\ui\tutorial_1080p.xbm
+djkovrik\combatawareness\ui\tutorial.inkatlas
+djkovrik\combatawareness\ui\tutorial.inkwidget
+djkovrik\combatawareness\ui\tutorial.xbm

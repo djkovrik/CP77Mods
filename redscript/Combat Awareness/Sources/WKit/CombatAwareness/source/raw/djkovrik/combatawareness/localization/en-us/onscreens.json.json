@@ -1,0 +1,464 @@
+{
+  "Header": {
+    "WolvenKitVersion": "8.6.0-nightly.2022-03-24",
+    "WKitJsonVersion": "0.0.1",
+    "GameVersion": 1500,
+    "ExportedDateTime": "2022-03-27T09:06:47.1077346Z",
+    "DataType": "CR2W"
+  },
+  "Data": {
+    "Version": 195,
+    "BuildVersion": 0,
+    "RootChunk": {
+      "Type": "JsonResource",
+      "Properties": {
+        "cookingPlatform": "PLATFORM_PC",
+        "root": {
+          "HandleId": "0",
+          "Data": {
+            "Type": "localizationPersistenceOnScreenEntries",
+            "Properties": {
+              "entries": [
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Prepare",
+                    "femaleVariant": "Prepare"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Points",
+                    "femaleVariant": "Points available"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Spent",
+                    "femaleVariant": "Spent"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Study",
+                    "femaleVariant": "Study target"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-ClearStudy",
+                    "femaleVariant": "Clear target"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Studied",
+                    "femaleVariant": "Target studied"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Offline",
+                    "femaleVariant": "Security link offline"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Jammed",
+                    "femaleVariant": "Radio jammed"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Connected",
+                    "femaleVariant": "Security link live"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Stationary",
+                    "femaleVariant": "Lens still"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TurnLeft",
+                    "femaleVariant": "Lens panning left"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TurnRight",
+                    "femaleVariant": "Lens panning right"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Sent",
+                    "femaleVariant": "Position reported"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Attempt",
+                    "femaleVariant": "Trying to report"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Detecting",
+                    "femaleVariant": "Detecting V"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Above",
+                    "femaleVariant": "above"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Below",
+                    "femaleVariant": "below"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Left",
+                    "femaleVariant": "left"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Right",
+                    "femaleVariant": "right"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Ahead",
+                    "femaleVariant": "ahead"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Behind",
+                    "femaleVariant": "behind"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Metres",
+                    "femaleVariant": "m"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-ThreatDetection",
+                    "femaleVariant": "Threat Detection"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-ThreatDetection-Desc",
+                    "femaleVariant": "Scan a guard to check their radio link, or a camera to read its sweep. A detecting camera shows its bearing and whether it already called it in."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-InitiativeReaction",
+                    "femaleVariant": "Initiative Reaction"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-InitiativeReaction-Desc",
+                    "femaleVariant": "Your first ground dodge or dash within 3 seconds of the first full detection carries you noticeably farther."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PrecisionAttack",
+                    "femaleVariant": "Precision Attack"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PrecisionAttack-Desc",
+                    "femaleVariant": "Aiming down sights cuts horizontal and vertical spread by 25%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-SpotWeakness",
+                    "femaleVariant": "Spot Weakness"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-SpotWeakness-Desc",
+                    "femaleVariant": "Study a hostile in the scanner. Your first solid hit on them deals 25% more damage - pellets from the same shell count too."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-DamageDeflection",
+                    "femaleVariant": "Damage Deflection"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-DamageDeflection-Desc",
+                    "femaleVariant": "The first enemy hit that gets through your adrenaline costs 25% less ordinary health."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-FumbleRecovery",
+                    "femaleVariant": "Fumble Recovery"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-FumbleRecovery-Desc",
+                    "femaleVariant": "Once per fight, dry-firing with rounds still in reserve shaves 50% off the main reload. The same charge also cuts recovery time after an enemy knockdown by 50%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PreparedScript",
+                    "femaleVariant": "Prepared Script"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PreparedScript-Desc",
+                    "femaleVariant": "First paid quickhack on your studied target costs 25% less. Discount rounds up to a full RAM unit, capped at 4. Paying with health keeps the charge."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Coprocessor",
+                    "femaleVariant": "Tactical Coprocessor"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-CoprocessorDesc",
+                    "femaleVariant": "Fuses optic feeds with combat telemetry. V picks the priorities in the Prepare wheel."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-CoprocessorPlan4",
+                    "femaleVariant": "Grants 4 preparation points. Unlocks all seven specializations in the weapon wheel and Study target in the scanner."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-CoprocessorPlan5",
+                    "femaleVariant": "Grants 5 preparation points. Unlocks all seven specializations in the weapon wheel and Study target in the scanner."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-CoprocessorPlan6",
+                    "femaleVariant": "Grants 6 preparation points. Unlocks all seven specializations in the weapon wheel and Study target in the scanner."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-OverBudget",
+                    "femaleVariant": "Drop excess points"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PrecisionAttack-DescT2",
+                    "femaleVariant": "Aiming down sights cuts horizontal and vertical spread by 20%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-SpotWeakness-DescT2",
+                    "femaleVariant": "Study a hostile in the scanner. Your first solid hit on them deals 20% more damage - pellets from the same shell count too."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-DamageDeflection-DescT2",
+                    "femaleVariant": "The first enemy hit that gets through your adrenaline costs 20% less ordinary health."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-FumbleRecovery-DescT2",
+                    "femaleVariant": "Once per fight, dry-firing with rounds still in reserve shaves 40% off the main reload. The same charge also cuts recovery time after an enemy knockdown by 40%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PreparedScript-DescT2",
+                    "femaleVariant": "First paid quickhack on your studied target costs 20% less. Discount rounds up to a full RAM unit, capped at 4. Paying with health keeps the charge."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PrecisionAttack-DescT3",
+                    "femaleVariant": "Aiming down sights cuts horizontal and vertical spread by 22%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-SpotWeakness-DescT3",
+                    "femaleVariant": "Study a hostile in the scanner. Your first solid hit on them deals 22% more damage - pellets from the same shell count too."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-DamageDeflection-DescT3",
+                    "femaleVariant": "The first enemy hit that gets through your adrenaline costs 22% less ordinary health."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-FumbleRecovery-DescT3",
+                    "femaleVariant": "Once per fight, dry-firing with rounds still in reserve shaves 45% off the main reload. The same charge also cuts recovery time after an enemy knockdown by 45%."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-PreparedScript-DescT3",
+                    "femaleVariant": "First paid quickhack on your studied target costs 22% less. Discount rounds up to a full RAM unit, capped at 4. Paying with health keeps the charge."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Add",
+                    "femaleVariant": "Add"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Remove",
+                    "femaleVariant": "Remove"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Confirm",
+                    "femaleVariant": "Confirm"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Cancel",
+                    "femaleVariant": "Cancel"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Missing",
+                    "femaleVariant": "Need {points} more"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-Allocated",
+                    "femaleVariant": "Used {used} · Budget {budget}"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TutorialPrepareTitle",
+                    "femaleVariant": "Tactical Coprocessor (1/2)"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TutorialPrepareText",
+                    "femaleVariant": "Open the weapon wheel and select Prepare. The center shows remaining points, each sector shows the cost. Spend your points, then hit Confirm.\n\nYour plan sticks between fights. Outside combat you can reassign instantly. In combat the switch takes two seconds - firing, dodging or taking a hit will interrupt it."
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TutorialStudyTitle",
+                    "femaleVariant": "Studying a Target (2/2)"
+                  }
+                },
+                {
+                  "Type": "localizationPersistenceOnScreenEntry",
+                  "Properties": {
+                    "secondaryKey": "Mod-CombatAwareness-TutorialStudyText",
+                    "femaleVariant": "Point the scanner at an enemy and select Study target. A marker appears above them. To move it, just study someone else.\n\nIn the wheel you can pick one or both bonuses for that target. Spot Weakness boosts your first solid hit. Prepared Script cuts the RAM cost of the first eligible quickhack. Each bonus triggers once per encounter."
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "EmbeddedFiles": []
+  }
+}

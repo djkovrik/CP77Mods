@@ -1,0 +1,4 @@
+localization:
+  onscreens:
+    en-us: djkovrik\combatawareness\localization\en-us\onscreens.json
+    ru-ru: djkovrik\combatawareness\localization\ru-ru\onscreens.json

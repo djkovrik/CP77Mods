@@ -233,15 +233,8 @@ public class AwarenessSystem extends ScriptableSystem {
     };
 
     let gi = this.GetGameInstance();
-    let setting = GameInstance.GetSettingsSystem(gi).GetVar(n"/gameplay/misc", n"Tutorials") as ConfigVarBool;
-    if IsDefined(setting) && !setting.GetValue() {
-      this.tutorial = null;
-      return;
-    };
-
-    if GameInstance.GetQuestsSystem(gi).GetFact(n"disable_tutorials") == 0
-      && this.tutorialUI.CACanShowTutorial(this.player) {
-        this.tutorialUI.CAShowTutorial(request, this.tutorialPage);
+    if this.tutorialUI.CACanShowTutorial(this.player) {
+      this.tutorialUI.CAShowTutorial(request, this.tutorialPage);
     };
 
     if !IsDefined(request.token) && this.tutorial == request {
