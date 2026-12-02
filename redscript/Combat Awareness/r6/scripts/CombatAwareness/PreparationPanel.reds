@@ -140,7 +140,7 @@ class PreparationPanel {
       i += 1;
     };
 
-    this.budgetLabel = AwarenessUI.Label(this.root, 0.0, -78.0, 38);
+    this.budgetLabel = AwarenessUI.Label(this.root, 0.0, 0.0, 38);
     this.balance = AwarenessUI.Label(this.root, 0.0, 0.0, 96, n"MainColors.Blue");
     this.allocated = AwarenessUI.Label(this.root, 0.0, 83.0, 32);
     
@@ -202,17 +202,20 @@ class PreparationPanel {
       i += 1;
     };
 
-    this.tier = system.tier;
     let excess = this.remaining < 0;
     this.budgetLabel.SetText(AwarenessUI.Text(excess ? "OverBudget" : "Points"));
     
-    if NotEquals(excess, wasOverBudget) {
+    if this.tier == 0 || NotEquals(excess, wasOverBudget) {
+      let balanceY: Float = excess ? 0.0 : 34.5;
+      this.budgetLabel.SetTranslation(0.0, balanceY - 78.0);
+      this.balance.SetTranslation(0.0, balanceY);
+      this.allocated.SetVisible(excess);
       this.budgetLabel.BindProperty(n"tintColor", excess ? n"MainColors.Yellow" : n"MainColors.White");
       this.balance.BindProperty(n"tintColor", excess ? n"MainColors.Yellow" : n"MainColors.Blue");
     };
 
     this.balance.SetText(excess ? IntToString(-this.remaining) : IntToString(this.remaining) + " / " + IntToString(budget));
-    this.allocated.SetVisible(excess);
+    this.tier = system.tier;
     
     if excess {
       let line = StrReplace(AwarenessUI.Text("Allocated"), "{used}", IntToString(used));
