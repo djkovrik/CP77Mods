@@ -29,7 +29,58 @@ public abstract class HUDitorGeometry {
         return Vector2(anchor.Left + (translation.X - size.X * point.X) * scale.X, anchor.Top + (translation.Y - size.Y * point.Y) * scale.Y);
       };
     };
+    let origin: Vector2;
+    if HUDitorGeometry.HiddenPresentationOrigin(image, origin) { return origin; };
     return Vector2(rect.Left, rect.Top);
+  }
+
+  private static func HiddenPresentationOrigin(image: ref<inkWidget>, out origin: Vector2) -> Bool {
+    let name: CName = image.GetName();
+    if NotEquals(name, n"ammo_counter") && NotEquals(name, n"boss_healthbar") && NotEquals(name, n"staminabar") { return false; };
+    let parent: ref<inkCompoundWidget> = image.parentWidget as inkCompoundWidget;
+    if !IsDefined(parent) || image.IsVisible() { return false; };
+    let rect: RectF = GetScreenPosition(parent);
+    let size: Vector2 = image.GetDesiredSize();
+    let scale: Vector2 = HUDitorGeometry.Scale(parent);
+    let margin: inkMargin = image.GetMargin();
+    let padding: inkMargin = parent.GetPadding();
+    let spacing: inkMargin = parent.GetChildMargin();
+    if parent.IsA(n"inkCanvasWidget") {
+      if rect.Right <= rect.Left || rect.Bottom <= rect.Top { return false; };
+      let anchor: Vector2;
+      switch image.GetAnchor() {
+        case inkEAnchor.TopLeft: anchor = Vector2(0.0, 0.0); break;
+        case inkEAnchor.TopCenter: anchor = Vector2(0.5, 0.0); break;
+        case inkEAnchor.TopRight: anchor = Vector2(1.0, 0.0); break;
+        case inkEAnchor.CenterLeft: anchor = Vector2(0.0, 0.5); break;
+        case inkEAnchor.Centered: anchor = Vector2(0.5, 0.5); break;
+        case inkEAnchor.CenterRight: anchor = Vector2(1.0, 0.5); break;
+        case inkEAnchor.BottomLeft: anchor = Vector2(0.0, 1.0); break;
+        case inkEAnchor.BottomCenter: anchor = Vector2(0.5, 1.0); break;
+        case inkEAnchor.BottomRight: anchor = Vector2(1.0, 1.0); break;
+        default: return false;
+      };
+      let point: Vector2 = image.GetAnchorPoint();
+      origin = Vector2(rect.Left + (rect.Right - rect.Left - (padding.left + padding.right) * scale.X) * anchor.X + (padding.left + spacing.left + margin.left - margin.right - size.X * point.X) * scale.X, rect.Top + (rect.Bottom - rect.Top - (padding.top + padding.bottom) * scale.Y) * anchor.Y + (padding.top + spacing.top + margin.top - margin.bottom - size.Y * point.Y) * scale.Y);
+    } else {
+      let dock: ref<inkWidget> = parent.parentWidget;
+      if !parent.IsA(n"inkHorizontalPanelWidget") || NotEquals(parent.GetName(), n"BottomRightHorizontal") || parent.GetNumChildren() == 0 || parent.GetWidgetByIndex(0) != image || !IsDefined(dock) || NotEquals(dock.GetName(), n"BottomRight") { return false; };
+      let point: Vector2 = dock.GetAnchorPoint();
+      if point.X != 1.0 || point.Y != 1.0 { return false; };
+      let row: Vector2 = parent.GetDesiredSize();
+      if !image.GetAffectsLayoutWhenHidden() {
+        row.X += size.X + margin.left + margin.right + spacing.left + spacing.right;
+        row.Y = MaxF(row.Y, size.Y + margin.top + margin.bottom + spacing.top + spacing.bottom + padding.top + padding.bottom);
+      };
+      let dockRect: RectF = GetScreenPosition(dock);
+      origin = Vector2(dockRect.Right + (padding.left + spacing.left + margin.left - row.X) * scale.X, dockRect.Bottom + (padding.top + spacing.top + margin.top - row.Y) * scale.Y);
+    };
+    let translation: Vector2 = image.GetTranslation();
+    let zoom: Vector2 = image.GetScale();
+    let pivot: Vector2 = image.GetRenderTransformPivot();
+    origin.X += (translation.X + size.X * pivot.X * (1.0 - zoom.X)) * scale.X;
+    origin.Y += (translation.Y + size.Y * pivot.Y * (1.0 - zoom.Y)) * scale.Y;
+    return true;
   }
 
   public static func Visible(widget: ref<inkWidget>) -> Bool {
@@ -217,7 +268,7 @@ public class HUDitorPreview {
       };
       return;
     };
-    if Equals(name, n"NewHealthBar") || Equals(name, n"NewBossHealthbar") || Equals(name, n"NewVehicleSummon") || Equals(name, n"NewWeaponRoster") || Equals(name, n"NewCrouchIndicator") || Equals(name, n"NewDpad") || Equals(name, n"NewTracker") || Equals(name, n"NewQuestNotifications") || Equals(name, n"NewItemNotifications") || Equals(name, n"NewDialogChoices") || Equals(name, n"NewInputHint") || Equals(name, n"NewStaminaBar") || Equals(name, n"NewCarHud") || Equals(name, n"NewAutoDrive") || Equals(name, n"NewCrystalCoat") || Equals(name, n"NewVehicleRadio") || Equals(name, n"NewVehicleHotkey") || Equals(name, n"NewPhoneHotkey") {
+    if Equals(name, n"NewHealthBar") || Equals(name, n"NewBossHealthbar") || Equals(name, n"NewVehicleSummon") || Equals(name, n"NewWeaponRoster") || Equals(name, n"NewCrouchIndicator") || Equals(name, n"NewDpad") || Equals(name, n"NewTracker") || Equals(name, n"NewQuestNotifications") || Equals(name, n"NewItemNotifications") || Equals(name, n"NewDialogChoices") || Equals(name, n"NewInputHint") || Equals(name, n"NewStaminaBar") || Equals(name, n"NewCarHud") || Equals(name, n"NewAutoDrive") || Equals(name, n"NewCrystalCoat") || Equals(name, n"NewVehicleRadio") || Equals(name, n"NewVehicleHotkey") || Equals(name, n"NewPhoneHotkey") || Equals(name, n"NewPhoneAvatar") {
       let source: ref<inkWidget> = this.binding.source;
       if !IsDefined(this.binding.presentation) && (this.binding.owner.IsA(n"HotkeysWidgetController") || this.binding.owner.IsA(n"HotkeyConsumableWidgetController") || this.binding.owner.IsA(n"HotkeyCustomRadioWidgetController")) {
         if !HUDitorGeometry.Visible(this.binding.owner.GetRootWidget()) { return; };
@@ -329,7 +380,7 @@ public class HUDitorPreview {
       case n"NewVehicleRadio": return Vector2(800.0 * scale, screen.Y - 300.0 * scale);
       case n"NewVehicleHotkey": return Vector2(600.0 * scale, screen.Y - 180.0 * scale);
       case n"NewPhoneHotkey": return Vector2(80.0 * scale, screen.Y - 140.0 * scale);
-      case n"NewPhoneAvatar": return Vector2(80.0 * scale, 350.0 * scale);
+      case n"NewPhoneAvatar": return Vector2(80.0 * scale, 284.0 * scale);
       case n"NewPhoneControl": return Vector2(80.0 * scale, 900.0 * scale);
       case n"NewBossHealthbar": return Vector2(screen.X * 0.5 - 300.0 * scale, 150.0 * scale);
       case n"NewDialogChoices": return Vector2(screen.X * 0.5, screen.Y * 0.6);
@@ -2792,6 +2843,7 @@ public abstract class HUDitorVisualRecipes {
     (tree.widgets[2] as inkCompoundWidget).SetChildOrder(inkEChildOrder.Forward);
     tree.Add(new inkVerticalPanel(), 2, n"holder", Vector2(32.0, 32.0), HUDitorVisualTree.Layout(inkEAnchor.TopLeft, Vector2(0.0, 0.0), inkMargin(0.0, 0.0, 0.0, 0.0), inkMargin(0.0, 0.0, 0.0, 0.0), inkEHorizontalAlign.Fill, inkEVerticalAlign.Fill, inkESizeRule.Fixed, 1.0));
     tree.widgets[3].SetTintColor(HDRColor(1.1761, 0.3809, 0.3476, 1.0));
+    tree.widgets[3].SetFitToContent(false);
     tree.widgets[3].SetOpacity(0.4);
     tree.widgets[3].SetRenderTransformPivot(Vector2(0.5, 0.5));
     (tree.widgets[3] as inkCompoundWidget).SetChildMargin(inkMargin(0.0, 0.0, 0.0, 0.0));
