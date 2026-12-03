@@ -20,6 +20,8 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
 
   public let m_fallbackPrice: Int32 = 40000;
 
+  private let m_resalePrices: ref<VehicleResalePrices>;
+
   private persistent let m_soldVehicles: array<TweakDBID>;
   private persistent let m_pendingTrades: array<ref<VehicleTradeOperation>>;
   private let m_tradeIndex: ref<inkHashMap>;
@@ -66,6 +68,8 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     let result: array<ref<PurchasableVehicleBundle>>;
     let newBundle: ref<PurchasableVehicleBundle>;
     let newVariant: ref<PurchasableVehicleVariant>;
+    let resalePrices: ref<VehicleResalePrices> = new VehicleResalePrices();
+    resalePrices.Initialize();
     // Check all vehicle records
     for record in TweakDBInterface.GetRecords(n"Vehicle") {
       let currentRecord: ref<Vehicle_Record> = record as Vehicle_Record;
@@ -101,6 +105,7 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
                   newVariant.dealerAtlasPath = ResRef.FromString(TweakDBInterface.GetString(currentVehicleVariantId + t".dealerAtlasPath", ""));
                   newVariant.dealerPartName = StringToName(TweakDBInterface.GetString(currentVehicleVariantId + t".dealerPartName", ""));
                   ArrayPush(detectedVariants, newVariant);
+                  resalePrices.IndexVariant(currentVehicleVariantId, newBundle);
                   CarDealerLog(s" --- variant: \(newVariant.dealerPartName)");
                 } else {
                   CarDealerLog(s" --- skipped missing variant record: \(TDBID.ToStringDEBUG(currentVehicleVariantId))");
@@ -123,6 +128,7 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     };
 
     this.m_storeVehicles = result;
+    this.m_resalePrices = resalePrices;
   }
 
   public func GetList() -> array<ref<PurchasableVehicleBundle>> {
@@ -243,8 +249,8 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     let vehicleId: TweakDBID;
     let item: ref<AutofixerItemData>;
     let vehicleIcon: wref<UIIcon_Record>;
-    let price: Int32;
-    let sellPrice: Float;
+    let explicitPrice: Int32;
+    let basePrice: Double;
     let isVanillaVehicle: Bool;
 
     this.DeactivateSoldVehicles();
@@ -266,24 +272,25 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
           vehicleIcon = vehicleRecord.Icon();
           if IsDefined(vehicleIcon) {
             vehicleId = vehicleRecord.GetID();
-            price = TweakDBInterface.GetInt(vehicleId + t".autofixer", 0);
-            if Equals(price, 0) { 
-              isVanillaVehicle = false;
-              price = this.FindPriceInBundles(vehicleId); 
+            explicitPrice = TweakDBInterface.GetInt(vehicleId + t".autofixer", 0);
+            isVanillaVehicle = NotEquals(explicitPrice, 0);
+            if isVanillaVehicle {
+              basePrice = Cast<Double>(explicitPrice);
+            } else if IsDefined(this.m_resalePrices) {
+              basePrice = this.m_resalePrices.Estimate(vehicleRecord, this.m_fallbackPrice);
             } else {
-              isVanillaVehicle = true;
+              basePrice = Cast<Double>(this.m_fallbackPrice);
             };
-            sellPrice = Cast<Float>(price) * this.m_sellPriceModifier;
             item = new AutofixerItemData();
             item.title = GetLocalizedTextByKey(vehicleRecord.DisplayName());
-            item.price = Cast<Int32>(sellPrice);
+            item.price = Cast<Int32>(basePrice * Cast<Double>(this.m_sellPriceModifier));
             item.atlasResource = vehicleIcon.AtlasResourcePath();
             item.textureName = vehicleIcon.AtlasPartName();
             item.vehicleID = playerVehicle.recordID;
             item.sold = false;
             item.tradeResult = this.GetTradeState(vehicleId);
             item.vanilla = isVanillaVehicle;
-            CarDealerLog(s"Owned vehicle: \(TDBID.ToStringDEBUG(item.vehicleID)) \(item.title) with price \(price) and sell price \(item.price), vanilla: \(item.vanilla)");
+            CarDealerLog(s"Owned vehicle: \(TDBID.ToStringDEBUG(item.vehicleID)) \(item.title) with price \(basePrice) and sell price \(item.price), vanilla: \(item.vanilla)");
             ArrayPush(result, item);
           } else {
             CarDealerLog(s"Skipped owned vehicle with missing icon: \(TDBID.ToStringDEBUG(playerVehicle.recordID))");
@@ -565,36 +572,6 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     return CheckIfVehicleIsPersistent(this.GetGameInstance(), id);
   }
 
-  private func FindPriceInBundles(id: TweakDBID) -> Int32 {
-    let currentBundle: ref<PurchasableVehicleBundle>;
-    let currentVariant: ref<PurchasableVehicleVariant>;
-    let targetBundle: ref<PurchasableVehicleBundle>;
-    // Find target bundle
-    let i: Int32 = 0;
-    let j: Int32;
-    let bundleFound: Bool = false;
-    while i < ArraySize(this.m_storeVehicles) && !bundleFound {
-      currentBundle = this.m_storeVehicles[i];
-      j = 0;
-      if IsDefined(currentBundle) {
-        while j < ArraySize(currentBundle.variants)  && !bundleFound {
-          currentVariant = currentBundle.variants[j];
-          if IsDefined(currentVariant) && IsDefined(currentVariant.record) && Equals(currentVariant.record.GetID(), id) {
-            targetBundle = currentBundle;
-            bundleFound = true;
-          };
-          j += 1;
-        };
-      };
-      i += 1;
-    };
-
-    if bundleFound {
-      return targetBundle.price;
-    };
-
-    return this.m_fallbackPrice;
-  }
 }
 
 // conditional methods for compatibility with Improved Vehicle Persistence

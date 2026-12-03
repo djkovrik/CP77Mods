@@ -1,87 +1,100 @@
+public struct CarDealerVehiclePrice {
+  public let vehicleID: TweakDBID;
+  public let price: Int32;
+}
+
 public class CarDealerVehiplePricesUpdater extends ScriptableTweak {
 
   protected cb func OnApply() -> Void {
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_herrera_outlaw_player" + t".autofixer", 92000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_quadra_turbo_player" + t".autofixer", 69000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_rayfield_aerondight_player" + t".autofixer", 155000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_rayfield_caliburn_player" + t".autofixer", 127000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_rayfield_caliburn_02_player" + t".autofixer", 127000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_mizutani_shion_player" + t".autofixer", 57000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_mizutani_shion_nomad_player" + t".autofixer", 77000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_mizutani_shion_nomad_02_player" + t".autofixer", 77000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_mizutani_shion_nomad_player_missiles" + t".autofixer", 87000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_porsche_911turbo_player" + t".autofixer", 90000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_porsche_911turbo_cabrio_player" + t".autofixer", 100000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_quadra_type66_player" + t".autofixer", 52000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_quadra_turbo_r_player" + t".autofixer", 52000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_quadra_type66_avenger_player" + t".autofixer", 75000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_quadra_type66_02_player" + t".autofixer", 75000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_quadra_type66_nomad_player" + t".autofixer", 99000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_quadra_type66_nomad_tribute" + t".autofixer", 102000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_quadra_type66_nomad_player_03" + t".autofixer", 105000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_villefort_alvarado_player" + t".autofixer", 39000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_mahir_supron_player" + t".autofixer", 16000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_thorton_colby_nomad_player" + t".autofixer", 35000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_thorton_colby_nomad_player_missiles" + t".autofixer", 45000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_villefort_columbus_player" + t".autofixer", 19000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_archer_bandit_player" + t".autofixer", 69000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_archer_hella_player" + t".autofixer", 50000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_archer_quartz_player" + t".autofixer", 31000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_archer_quartz_nomad_player" + t".autofixer", 41000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_archer_quartz_nomad_player_02" + t".autofixer", 41000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_chevalier_thrax_player" + t".autofixer", 34000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_makigai_maimai_player" + t".autofixer", 22000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_thorton_colby_player" + t".autofixer", 18000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_thorton_colby_pickup_player" + t".autofixer", 18000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_thorton_colby_pickup_02_player" + t".autofixer", 18000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_thorton_galena_player" + t".autofixer", 13000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_thorton_galena_nomad_player" + t".autofixer", 41000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_thorton_galena_nomad_player_missiles" + t".autofixer", 51000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_villefort_cortes_player" + t".autofixer", 28000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_villefort_cortes_delamain_player" + t".autofixer", 34000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard3_chevalier_emperor_player" + t".autofixer", 38000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard3_thorton_mackinaw_player" + t".autofixer", 33000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard3_thorton_mackinaw_02_player" + t".autofixer", 33000);
-    TweakDBManager.SetFlat(t"Vehicle.v_utility4_thorton_mackinaw_bmf_player" + t".autofixer", 75000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike1_yaiba_kusanagi_player" + t".autofixer", 58000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike1_yaiba_kusanagi_tyger_player" + t".autofixer", 58000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike1_yaiba_kusanagi_player_02" + t".autofixer", 58000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike1_yaiba_kusanagi_player_03" + t".autofixer", 58000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike2_arch_player" + t".autofixer", 71000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike2_arch_tyger_player" + t".autofixer", 71000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike2_arch_player_02" + t".autofixer", 75000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike2_arch_player_03" + t".autofixer", 75000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike3_brennan_apollo_player" + t".autofixer", 30000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike3_brennan_apollo_nomad_player" + t".autofixer", 33000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike3_brennan_apollo_player_02" + t".autofixer", 36000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike2_arch_jackie_player" + t".autofixer", 58000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike2_arch_jackie_tuned_player" + t".autofixer", 60000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_villefort_alvarado_valentinos_player" + t".autofixer", 39000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_thorton_galena_bobas_player" + t".autofixer", 13000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard3_thorton_mackinaw_ncu_player" + t".autofixer", 33000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_quadra_type66_nomad_ncu_player" + t".autofixer", 76000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_quadra_sport_r7_netrunner" + t".autofixer", 54000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_quadra_sport_r7_player" + t".autofixer", 54000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_quadra_sport_r7_player_02" + t".autofixer", 54000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_quadra_sport_r7_mrhands" + t".autofixer", 54000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_herrera_riptide_player" + t".autofixer", 94000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_villefort_alvarado_hearse_player" + t".autofixer", 50000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_mizutani_hozuki_player" + t".autofixer", 40000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_thorton_merrimac_player" + t".autofixer", 35000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_herrera_outlaw_heist_player" + t".autofixer", 94000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_villefort_deleon_player" + t".autofixer", 26000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard3_militech_hellhound_player" + t".autofixer", 50000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard3_makigai_tanishi_player" + t".autofixer", 10000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard3_makigai_tanishi_player_mr_hands" + t".autofixer", 10000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard3_mahir_supron_kurtz_player" + t".autofixer", 20000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_thorton_colby_pickup_kurtz_player" + t".autofixer", 37000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard25_thorton_merrimac_web" + t".autofixer", 35000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_mizutani_hozuki_web" + t".autofixer", 40000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_villefort_deleon_web" + t".autofixer", 41000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_herrera_riptide_web" + t".autofixer", 70000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport2_villefort_alvarado_hearse_web" + t".autofixer", 41000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sport1_quadra_sport_r7_web" + t".autofixer", 54000);
-    TweakDBManager.SetFlat(t"Vehicle.v_sportbike2_arch_linas_player" + t".autofixer", 40000);
-    TweakDBManager.SetFlat(t"Vehicle.v_standard2_thorton_colby_pickup_player" + t".autofixer", 25000);
+    for entry in CarDealerVehiplePricesUpdater.GetVehiclePrices() {
+      TweakDBManager.SetFlat(entry.vehicleID + t".autofixer", entry.price);
+    };
+  }
+
+  public static func GetVehiclePrices() -> array<CarDealerVehiclePrice> {
+    return [
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_herrera_outlaw_player", 92000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_quadra_turbo_player", 69000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_rayfield_aerondight_player", 155000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_rayfield_caliburn_player", 127000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_rayfield_caliburn_02_player", 127000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_mizutani_shion_player", 57000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_mizutani_shion_nomad_player", 77000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_mizutani_shion_nomad_02_player", 77000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_mizutani_shion_nomad_player_missiles", 87000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_porsche_911turbo_player", 90000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_porsche_911turbo_cabrio_player", 100000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_quadra_type66_player", 52000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_quadra_turbo_r_player", 52000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_quadra_type66_avenger_player", 75000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_quadra_type66_02_player", 75000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_quadra_type66_nomad_player", 99000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_quadra_type66_nomad_tribute", 102000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_quadra_type66_nomad_player_03", 105000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_villefort_alvarado_player", 39000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_mahir_supron_player", 16000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_thorton_colby_nomad_player", 35000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_thorton_colby_nomad_player_missiles", 45000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_villefort_columbus_player", 19000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_archer_bandit_player", 69000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_archer_hella_player", 50000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_archer_quartz_player", 31000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_archer_quartz_nomad_player", 41000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_archer_quartz_nomad_player_02", 41000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_chevalier_thrax_player", 34000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_makigai_maimai_player", 22000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_thorton_colby_player", 18000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_thorton_colby_pickup_player", 18000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_thorton_colby_pickup_02_player", 18000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_thorton_galena_player", 13000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_thorton_galena_nomad_player", 41000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_thorton_galena_nomad_player_missiles", 51000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_villefort_cortes_player", 28000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_villefort_cortes_delamain_player", 34000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard3_chevalier_emperor_player", 38000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard3_thorton_mackinaw_player", 33000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard3_thorton_mackinaw_02_player", 33000),
+      CarDealerVehiclePrice(t"Vehicle.v_utility4_thorton_mackinaw_bmf_player", 75000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike1_yaiba_kusanagi_player", 58000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike1_yaiba_kusanagi_tyger_player", 58000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike1_yaiba_kusanagi_player_02", 58000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike1_yaiba_kusanagi_player_03", 58000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike2_arch_player", 71000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike2_arch_tyger_player", 71000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike2_arch_player_02", 75000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike2_arch_player_03", 75000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike3_brennan_apollo_player", 30000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike3_brennan_apollo_nomad_player", 33000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike3_brennan_apollo_player_02", 36000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike2_arch_jackie_player", 58000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike2_arch_jackie_tuned_player", 60000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_villefort_alvarado_valentinos_player", 39000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_thorton_galena_bobas_player", 13000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard3_thorton_mackinaw_ncu_player", 33000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_quadra_type66_nomad_ncu_player", 76000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_quadra_sport_r7_netrunner", 54000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_quadra_sport_r7_player", 54000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_quadra_sport_r7_player_02", 54000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_quadra_sport_r7_mrhands", 54000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_herrera_riptide_player", 94000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_villefort_alvarado_hearse_player", 50000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_mizutani_hozuki_player", 40000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_thorton_merrimac_player", 35000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_herrera_outlaw_heist_player", 94000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_villefort_deleon_player", 26000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard3_militech_hellhound_player", 50000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard3_makigai_tanishi_player", 10000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard3_makigai_tanishi_player_mr_hands", 10000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard3_mahir_supron_kurtz_player", 20000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_thorton_colby_pickup_kurtz_player", 37000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard25_thorton_merrimac_web", 35000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_mizutani_hozuki_web", 40000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_villefort_deleon_web", 41000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_herrera_riptide_web", 70000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport2_villefort_alvarado_hearse_web", 41000),
+      CarDealerVehiclePrice(t"Vehicle.v_sport1_quadra_sport_r7_web", 54000),
+      CarDealerVehiclePrice(t"Vehicle.v_sportbike2_arch_linas_player", 40000),
+      CarDealerVehiclePrice(t"Vehicle.v_standard2_thorton_colby_pickup_player", 25000)
+    ];
   }
 }
