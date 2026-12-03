@@ -238,6 +238,7 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     let result: array<ref<AutofixerItemData>>;
     let playerVehicles: array<PlayerVehicle>;
     let persistentVehicles: array<PlayerVehicle>;
+    let seenVehicleIds: ref<inkHashMap> = new inkHashMap();
     let vehicleRecord: ref<Vehicle_Record>;
     let vehicleId: TweakDBID;
     let item: ref<AutofixerItemData>;
@@ -255,7 +256,11 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     }
 
     for playerVehicle in playerVehicles {
-      if TDBID.IsValid(playerVehicle.recordID) {
+      let key: Uint64 = TDBID.ToNumber(playerVehicle.recordID);
+      if !TDBID.IsValid(playerVehicle.recordID) {
+        CarDealerLog(s"Skipped owned vehicle with invalid ID: \(TDBID.ToStringDEBUG(playerVehicle.recordID))");
+      } else if !seenVehicleIds.KeyExist(key) {
+        seenVehicleIds.Insert(key, this);
         vehicleRecord = TweakDBInterface.GetVehicleRecord(playerVehicle.recordID);
         if IsDefined(vehicleRecord) {
           vehicleIcon = vehicleRecord.Icon();
@@ -286,8 +291,6 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
         } else {
           CarDealerLog(s"Skipped owned vehicle with missing record: \(TDBID.ToStringDEBUG(playerVehicle.recordID))");
         };
-      } else {
-        CarDealerLog(s"Skipped owned vehicle with invalid ID: \(TDBID.ToStringDEBUG(playerVehicle.recordID))");
       };
     };
 
