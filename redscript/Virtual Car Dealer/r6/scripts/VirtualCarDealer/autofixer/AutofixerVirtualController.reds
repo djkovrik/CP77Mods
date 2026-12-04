@@ -159,6 +159,11 @@ public class AutofixerVirtualController extends inkGameController {
     if Equals(result, VehicleTradeResult.Completed) {
       GameObject.PlaySoundEvent(this.GetPlayerControlledObject(), n"ui_menu_item_sold");
     } else {
+      if Equals(result, VehicleTradeResult.NoLongerOwned) {
+        data.viewToken = null;
+        this.m_vehiclesDataSource.RemoveItem(data);
+        this.m_vehiclesDataView.UpdateView();
+      };
       VirtualCarDealerTradePopup.Show(this, result, data.vehicleID);
     };
   }

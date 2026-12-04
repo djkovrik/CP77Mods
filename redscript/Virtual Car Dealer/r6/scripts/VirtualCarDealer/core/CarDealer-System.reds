@@ -22,6 +22,12 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
 
   private let m_resalePrices: ref<VehicleResalePrices>;
 
+  private persistent let m_claimedVehicles: array<TweakDBID>;
+  private let m_claimIndex: ref<inkHashMap>;
+  private let m_ownershipStamps: ref<inkHashMap>;
+  private let m_purchaseBoard: wref<IBlackboard>;
+  private let m_purchaseListener: ref<CallbackHandle>;
+
   private persistent let m_soldVehicles: array<TweakDBID>;
   private persistent let m_pendingTrades: array<ref<VehicleTradeOperation>>;
   private let m_tradeIndex: ref<inkHashMap>;
@@ -48,14 +54,38 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
         this.m_tradeIndex = null;
         this.EnsureTradeIndex();
       };
+      this.UnlistenForPurchases();
+      this.m_purchaseBoard = GameInstance.GetBlackboardSystem(player.GetGame()).Get(GetAllBlackboardDefs().VehiclePurchaseData);
+      this.m_purchaseListener = this.m_purchaseBoard.RegisterListenerVariant(GetAllBlackboardDefs().VehiclePurchaseData.PurchasedVehicleRecordID, this, n"OnDealerVehiclePurchased");
       this.PopulateVehicleList();
       CarDealerLog(s"ArchiveXL detected: \(ArchiveXL.Version())");
       CarDealerLog(s"PurchasableVehicleSystem initialized, detected vehicles: \(ArraySize(this.m_storeVehicles))");
       this.DeactivateSoldVehicles();
+      this.ReconcileClaimSales(player);
+    };
+  }
+
+  private func UnlistenForPurchases() -> Void {
+    if IsDefined(this.m_purchaseBoard) && IsDefined(this.m_purchaseListener) {
+      this.m_purchaseBoard.UnregisterListenerVariant(GetAllBlackboardDefs().VehiclePurchaseData.PurchasedVehicleRecordID, this.m_purchaseListener);
+    };
+    this.m_purchaseBoard = null;
+    this.m_purchaseListener = null;
+  }
+
+  protected cb func OnDealerVehiclePurchased(value: Variant) -> Bool {
+    let id: TweakDBID = FromVariant<TweakDBID>(value);
+    this.EnsureOwnershipIndex();
+    if !this.m_tradeBusy && TDBID.IsValid(id) && IsDefined(this.m_vehicleSystem)
+      && (this.m_claimIndex.KeyExist(TDBID.ToNumber(id)) || ArrayContains(this.m_soldVehicles, id))
+      && !this.HasPendingTrade(id) && this.IsPurchased(id) {
+      this.SetSoldFlag(id, false);
+      this.SetOwnershipPeriod(id, false);
     };
   }
 
   public func DeactivateSoldVehicles() -> Void {
+    if !IsDefined(this.m_vehicleSystem) { return; };
     for id in this.m_soldVehicles {
       // Reentrant hooks must not revoke a provisional repurchase.
       if !this.IsTradeBlocked(id) {
@@ -157,12 +187,20 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
       CarDealerLog(s"Failed to purchase vehicle with invalid ID: \(TDBID.ToStringDEBUG(id))");
       return false;
     };
+    let claimResult: DealerClaimCall = this.HandleClaimBuyback(id);
+    if NotEquals(claimResult, DealerClaimCall.External) {
+      return Equals(claimResult, DealerClaimCall.Registered);
+    };
     if this.HasPendingTrade(id) {
       FTLog(s"Skipped unresolved vehicle grant: \(TDBID.ToStringDEBUG(id))");
       return false;
     };
     this.m_tradeBusy = true;
     this.m_activeTradeID = id;
+    this.EnsureOwnershipIndex();
+    let key = TDBID.ToNumber(id);
+    let tracked: Bool = this.m_claimIndex.KeyExist(key) || this.m_ownershipStamps.KeyExist(key);
+    let newOwnership: Bool = tracked && !this.m_vehicleSystem.IsVehiclePlayerUnlocked(id) && !CheckIfVehicleIsPersistent(this.GetGameInstance(), id);
     if !this.m_vehicleSystem.EnablePlayerVehicleID(id, true) {
       this.m_tradeBusy = false;
       CarDealerLog(s"Failed to purchase vehicle: \(TDBID.ToStringDEBUG(id))");
@@ -170,6 +208,9 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     };
     SyncPersistentVehicles(this.GetGameInstance());
     this.SetSoldFlag(id, false);
+    if newOwnership {
+      this.SetOwnershipPeriod(id, false);
+    };
     this.m_tradeBusy = false;
     return true;
   }
@@ -213,6 +254,7 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
         if TDBID.IsValid(soldVehicle) {
           this.m_activeTradeID = soldVehicle;
           if vehicleSystem.EnablePlayerVehicleID(soldVehicle, true) {
+            this.SetOwnershipPeriod(soldVehicle, false);
             restoredCount += 1;
             FTLog(s"Restored sold vehicle: \(TDBID.ToStringDEBUG(soldVehicle))");
           } else {
@@ -244,14 +286,12 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     let result: array<ref<AutofixerItemData>>;
     let playerVehicles: array<PlayerVehicle>;
     let persistentVehicles: array<PlayerVehicle>;
-    let seenVehicleIds: ref<inkHashMap> = new inkHashMap();
+    let seenVehicleIds: ref<inkHashMap> = this.CompletedSaleIndex();
     let vehicleRecord: ref<Vehicle_Record>;
     let vehicleId: TweakDBID;
     let item: ref<AutofixerItemData>;
     let vehicleIcon: wref<UIIcon_Record>;
-    let explicitPrice: Int32;
-    let basePrice: Double;
-    let isVanillaVehicle: Bool;
+    this.EnsureOwnershipIndex();
 
     this.DeactivateSoldVehicles();
     this.m_vehicleSystem.GetPlayerUnlockedVehicles(playerVehicles);
@@ -272,25 +312,14 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
           vehicleIcon = vehicleRecord.Icon();
           if IsDefined(vehicleIcon) {
             vehicleId = vehicleRecord.GetID();
-            explicitPrice = TweakDBInterface.GetInt(vehicleId + t".autofixer", 0);
-            isVanillaVehicle = NotEquals(explicitPrice, 0);
-            if isVanillaVehicle {
-              basePrice = Cast<Double>(explicitPrice);
-            } else if IsDefined(this.m_resalePrices) {
-              basePrice = this.m_resalePrices.Estimate(vehicleRecord, this.m_fallbackPrice);
-            } else {
-              basePrice = Cast<Double>(this.m_fallbackPrice);
-            };
             item = new AutofixerItemData();
+            item.vehicleID = vehicleId;
             item.title = GetLocalizedTextByKey(vehicleRecord.DisplayName());
-            item.price = Cast<Int32>(basePrice * Cast<Double>(this.m_sellPriceModifier));
+            this.QuoteSale(item, vehicleRecord);
             item.atlasResource = vehicleIcon.AtlasResourcePath();
             item.textureName = vehicleIcon.AtlasPartName();
-            item.vehicleID = playerVehicle.recordID;
             item.sold = false;
             item.tradeResult = this.GetTradeState(vehicleId);
-            item.vanilla = isVanillaVehicle;
-            CarDealerLog(s"Owned vehicle: \(TDBID.ToStringDEBUG(item.vehicleID)) \(item.title) with price \(basePrice) and sell price \(item.price), vanilla: \(item.vanilla)");
             ArrayPush(result, item);
           } else {
             CarDealerLog(s"Skipped owned vehicle with missing icon: \(TDBID.ToStringDEBUG(playerVehicle.recordID))");
@@ -318,6 +347,14 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     this.m_tradeBusy = true;
     this.m_activeTradeID = data.vehicleID;
     if ArrayContains(this.m_soldVehicles, data.vehicleID) || !this.IsPurchased(data.vehicleID) {
+      this.m_tradeBusy = false;
+      return VehicleTradeResult.NoLongerOwned;
+    };
+    this.EnsureOwnershipIndex();
+    let key: Uint64 = TDBID.ToNumber(data.vehicleID);
+    let currentStamp: ref<IScriptable> = this.m_ownershipStamps.Get(key);
+    if (data.dealerQuote && NotEquals(data.ownershipStamp, currentStamp)) || (!data.dealerQuote && this.m_claimIndex.KeyExist(key)) {
+      this.QuoteSale(data, TweakDBInterface.GetVehicleRecord(data.vehicleID));
       this.m_tradeBusy = false;
       return VehicleTradeResult.Rejected;
     };
@@ -364,7 +401,7 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     this.m_tradeIndex.Insert(TDBID.ToNumber(id), operation);
     let result: VehicleTradeResult = VehicleTradeProcessor.Execute(operation, this.CreateTradeBackend(player));
     if Equals(result, VehicleTradeResult.Completed) {
-      this.SetSoldFlag(id, Equals(kind, VehicleTradeKind.Sale));
+      this.CommitTradeOwnership(id, kind);
       this.RemoveTrade(operation);
     } else {
       this.SetSoldFlag(id, operation.wasSold);
@@ -537,20 +574,140 @@ public class PurchasableVehicleSystem extends ScriptableSystem {
     if NotEquals(this.IsPurchased(id), targetOwned) {
       return false;
     };
-    this.SetSoldFlag(id, completed ? Equals(operation.kind, VehicleTradeKind.Sale) : operation.wasSold);
+    if completed {
+      this.CommitTradeOwnership(id, operation.kind);
+    } else {
+      this.SetSoldFlag(id, operation.wasSold);
+    };
     this.RemoveTrade(operation);
     FTLog(s"VCD operator acknowledged monetary outcome for \(TDBID.ToStringDEBUG(id)); completed=\(completed). No money was changed.");
     return true;
   }
 
   public func OnRestored(saveVersion: Int32, gameVersion: Int32) -> Void {
+    this.UnlistenForPurchases();
+    this.m_claimIndex = null;
+    this.m_ownershipStamps = null;
     this.m_tradeIndex = null;
     this.m_tradeBusy = false;
   }
 
   public func OnDetach() -> Void {
+    this.UnlistenForPurchases();
+    this.m_claimIndex = null;
+    this.m_ownershipStamps = null;
     this.m_tradeIndex = null;
     this.m_tradeBusy = false;
+  }
+
+  private func EnsureOwnershipIndex() -> Void {
+    if !IsDefined(this.m_claimIndex) {
+      this.m_claimIndex = new inkHashMap();
+      this.m_ownershipStamps = new inkHashMap();
+      let marker = new DealerOwnershipStamp();
+      for id in this.m_claimedVehicles {
+        this.m_claimIndex.Set(TDBID.ToNumber(id), marker);
+      };
+    };
+  }
+
+  private func SetOwnershipPeriod(id: TweakDBID, claimed: Bool) -> Void {
+    this.EnsureOwnershipIndex();
+    let key = TDBID.ToNumber(id);
+    if claimed && !this.m_claimIndex.KeyExist(key) {
+      ArrayPush(this.m_claimedVehicles, id);
+      this.m_claimIndex.Insert(key, new DealerOwnershipStamp());
+    } else if !claimed && this.m_claimIndex.KeyExist(key) {
+      ArrayRemove(this.m_claimedVehicles, id);
+      this.m_claimIndex.Remove(key);
+    };
+    if this.m_ownershipStamps.KeyExist(key) {
+      this.m_ownershipStamps.Set(key, new DealerOwnershipStamp());
+    };
+  }
+
+  private func CommitTradeOwnership(id: TweakDBID, kind: VehicleTradeKind) -> Void {
+    let sold = Equals(kind, VehicleTradeKind.Sale);
+    this.SetSoldFlag(id, sold);
+    this.SetOwnershipPeriod(id, false);
+    if sold {
+      this.ForgetClaimSale(id);
+    };
+  }
+
+  private func CompletedSaleIndex() -> ref<inkHashMap> {
+    let excluded = new inkHashMap();
+    let marker = new DealerOwnershipStamp();
+    for id in this.m_soldVehicles {
+      if !this.IsTradeBlocked(id) {
+        excluded.Set(TDBID.ToNumber(id), marker);
+      };
+    };
+    return excluded;
+  }
+
+  @if(ModuleExists("ClaimVehicles"))
+  private func ForgetClaimSale(id: TweakDBID) -> Void {
+    let excluded = new inkHashMap();
+    excluded.Insert(TDBID.ToNumber(id), new DealerOwnershipStamp());
+    ExcludeClaimSales(GetPlayer(this.GetGameInstance()), excluded);
+  }
+
+  @if(!ModuleExists("ClaimVehicles"))
+  private func ForgetClaimSale(id: TweakDBID) -> Void {}
+
+  @if(ModuleExists("ClaimVehicles"))
+  private func ReconcileClaimSales(player: ref<PlayerPuppet>) -> Void {
+    if ArraySize(this.m_soldVehicles) > 0 {
+      ExcludeClaimSales(player, this.CompletedSaleIndex());
+    };
+  }
+
+  @if(!ModuleExists("ClaimVehicles"))
+  private func ReconcileClaimSales(player: ref<PlayerPuppet>) -> Void {}
+
+  private func QuoteSale(data: ref<AutofixerItemData>, record: ref<Vehicle_Record>) -> Void {
+    let key: Uint64 = TDBID.ToNumber(data.vehicleID);
+    let explicitPrice = TweakDBInterface.GetInt(data.vehicleID + t".autofixer", 0);
+    let base = Cast<Double>(explicitPrice);
+    data.vanilla = NotEquals(explicitPrice, 0);
+    if !data.vanilla {
+      base = IsDefined(this.m_resalePrices) ? this.m_resalePrices.Estimate(record, this.m_fallbackPrice) : Cast<Double>(this.m_fallbackPrice);
+    };
+    let amount = base * Cast<Double>(this.m_sellPriceModifier);
+    if this.m_claimIndex.KeyExist(key) {
+      amount /= 10.0d;
+      if amount > 2500.0d { amount = 2500.0d; };
+    };
+    data.price = Cast<Int32>(amount);
+    data.ownershipStamp = this.m_ownershipStamps.Get(key);
+    if !IsDefined(data.ownershipStamp) {
+      data.ownershipStamp = new DealerOwnershipStamp();
+      this.m_ownershipStamps.Insert(key, data.ownershipStamp);
+    };
+    data.dealerQuote = true;
+  }
+
+  @if(!ModuleExists("ClaimVehicles"))
+  private func HandleClaimBuyback(id: TweakDBID) -> DealerClaimCall {
+    return DealerClaimCall.External;
+  }
+
+  @if(ModuleExists("ClaimVehicles"))
+  private func HandleClaimBuyback(id: TweakDBID) -> DealerClaimCall {
+    let origin = ClassifyClaimBuyback(GetStackTrace(8, true), id);
+    if Equals(origin, DealerClaimCall.Registered) {
+      if this.HasPendingTrade(id) || CheckIfVehicleIsPersistent(this.GetGameInstance(), id) || !this.IsPurchased(id) {
+        return DealerClaimCall.Refresh;
+      };
+      this.SetSoldFlag(id, false);
+      this.SetOwnershipPeriod(id, true);
+      this.m_tradeBusy = true;
+      this.m_activeTradeID = id;
+      SyncPersistentVehicles(this.GetGameInstance());
+      this.m_tradeBusy = false;
+    };
+    return origin;
   }
 
   private func GetTDBIDs(items: array<String>) -> array<TweakDBID> {

@@ -34,6 +34,8 @@ public class AutofixerItemData {
   public let vehicleID: TweakDBID;
   public let sold: Bool;
   public let vanilla: Bool;
+  public let dealerQuote: Bool;
+  public let ownershipStamp: ref<IScriptable>;
   public let busy: Bool;
   public let row: wref<AutofixerItemVirtualController>;
   public let rowIndex: Uint32;

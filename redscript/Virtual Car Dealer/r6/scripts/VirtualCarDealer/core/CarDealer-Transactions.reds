@@ -20,7 +20,8 @@ public enum VehicleTradeResult {
   Completed = 1,
   RolledBack = 2,
   CompensationPending = 3,
-  ReviewRequired = 4
+  ReviewRequired = 4,
+  NoLongerOwned = 5
 }
 
 public enum VehicleTradeFailure {

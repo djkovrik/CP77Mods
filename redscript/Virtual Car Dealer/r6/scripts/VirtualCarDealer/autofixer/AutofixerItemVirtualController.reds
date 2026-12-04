@@ -21,6 +21,12 @@ public class AutofixerItemVirtualController extends inkVirtualCompoundItemContro
       this.RegisterToCallback(n"OnEnter", this, n"OnRowEnter");
       this.RegisterToCallback(n"OnLeave", this, n"OnRowLeave");
     };
+    let data = FromVariant<ref<IScriptable>>(this.GetData()) as AutofixerItemData;
+    if IsDefined(data) {
+      this.BindVehicle(data);
+    } else if IsDefined(this.m_data) && IsDefined(this.m_data.viewToken) && this.m_data.viewToken.active {
+      this.BindVehicle(this.m_data);
+    };
   }
 
   protected cb func OnRowEnter(evt: ref<inkPointerEvent>) -> Bool {
@@ -37,24 +43,38 @@ public class AutofixerItemVirtualController extends inkVirtualCompoundItemContro
   }
 
   protected cb func OnUninitialize() -> Bool {
-    if IsDefined(this.m_data) && IsDefined(this.m_data.row) && Equals(this.m_data.row.GetRootWidget(), this.GetRootWidget()) {
+    if this.OwnsRowBinding() {
       this.m_data.row = null;
     };
-    this.m_data = null;
+    // Ink can show this row again without sending another OnDataChanged.
+    this.m_button.ResetInteraction();
+    this.m_showName.ResetInteraction();
     this.m_hoverBackground.SetVisible(false);
   }
 
   protected cb func OnDataChanged(value: Variant) {
-    if IsDefined(this.m_data) && IsDefined(this.m_data.row) && Equals(this.m_data.row.GetRootWidget(), this.GetRootWidget()) {
-      this.m_data.row = null;
-    };
     let data = FromVariant<ref<IScriptable>>(value) as AutofixerItemData;
+    this.BindVehicle(data);
+  }
+
+  private func OwnsRowBinding() -> Bool {
+    let row: wref<AutofixerItemVirtualController> = this;
+    return IsDefined(this.m_data) && Equals(this.m_data.row, row);
+  }
+
+  private func BindVehicle(data: ref<AutofixerItemData>) {
     if NotEquals(this.m_data, data) {
-      this.m_button.ResetInteraction();
-      this.m_showName.ResetInteraction();
-      this.m_hoverBackground.SetVisible(false);
+      if this.OwnsRowBinding() {
+        this.m_data.row = null;
+      };
+      if IsDefined(this.m_button) {
+        this.m_button.ResetInteraction();
+        this.m_showName.ResetInteraction();
+        this.m_hoverBackground.SetVisible(false);
+      };
     };
     this.m_data = data;
+    if !IsDefined(this.m_button) { return; };
     if IsDefined(this.m_data) {
       this.m_data.row = this;
       this.m_button.SetSoundOwner(this.m_data.viewToken.owner);
@@ -76,10 +96,20 @@ public class AutofixerItemVirtualController extends inkVirtualCompoundItemContro
   }
 
   protected cb func OnButtonClick(widget: wref<inkWidget>) -> Bool {
-    if !IsDefined(this.m_data) || this.m_data.sold || this.m_data.busy || this.IsTradeBlocked() { 
+    let current = FromVariant<ref<IScriptable>>(this.GetData()) as AutofixerItemData;
+    if IsDefined(current) && NotEquals(current, this.m_data) {
+      // Refresh a reassigned row before accepting a click on the new vehicle.
+      this.BindVehicle(current);
+      return false;
+    };
+    if !IsDefined(this.m_data) || !IsDefined(this.m_data.viewToken) || !this.m_data.viewToken.active || this.m_data.sold || this.m_data.busy || this.IsTradeBlocked() {
       return false; 
     };
+    if IsDefined(this.m_data.row) && !this.OwnsRowBinding() {
+      return false;
+    };
 
+    this.m_data.row = this;
     this.m_data.busy = true;
     this.m_data.requestSerial += 1u;
     this.m_data.rowIndex = this.GetIndex();
