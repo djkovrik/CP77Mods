@@ -46,6 +46,7 @@ public class HUDWidgetsManager {
     if config.minimapEnabled { ArrayPush(this.slots, n"NewMinimap"); }
     if config.wantedBarEnabled { ArrayPush(this.slots, n"NewWanted"); }
     if config.questNotificationsEnabled { ArrayPush(this.slots, n"NewQuestNotifications"); }
+    if config.phoneNotificationsEnabled { ArrayPush(this.slots, n"NewPhoneNotifications"); }
     if config.itemNotificationsEnabled { ArrayPush(this.slots, n"NewItemNotifications"); }
     if config.vehicleSummonEnabled { ArrayPush(this.slots, n"NewVehicleSummon"); }
     if config.weaponRosterEnabled { ArrayPush(this.slots, n"NewWeaponRoster"); }
@@ -178,7 +179,16 @@ public class HUDWidgetsManager {
 
   public func RefreshPhoneLayout() -> Void {
     let indicator: ref<HUDitorCustomSlot> = this.FindSlot(n"NewPhoneHotkey");
-    if !IsDefined(indicator) { return; };
+    let notifications: ref<HUDitorCustomSlot> = this.FindSlot(n"NewPhoneNotifications");
+    if !IsDefined(indicator) {
+      if IsDefined(notifications) && !this.IsEnabled(n"NewPhoneHotkey") {
+        for binding in notifications.GetBindings() {
+          binding.RefreshNotificationIndicator(this.phoneGeometryChanged);
+        };
+      };
+      this.phoneGeometryChanged = false;
+      return;
+    };
     let vehicle: ref<HUDitorCustomSlot> = this.FindSlot(n"NewVehicleHotkey");
     let avatar: ref<HUDitorCustomSlot> = this.FindSlot(n"NewPhoneAvatar");
     let vehicleBinding: ref<HUDitorBinding>;
@@ -191,6 +201,7 @@ public class HUDWidgetsManager {
         layout.vehicle = vehicleBinding;
         layout.vehicleSurface = surface;
         if IsDefined(avatar) { layout.avatar = avatar.FindBinding(binding.owner); } else { layout.avatar = null; };
+        if IsDefined(notifications) { layout.notifications = notifications.FindBinding(binding.owner); } else { layout.notifications = null; };
         layout.Refresh(this.phoneGeometryChanged);
       };
     };

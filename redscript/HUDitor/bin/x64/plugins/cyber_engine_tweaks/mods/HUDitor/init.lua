@@ -1,6 +1,6 @@
 local VERSION = 2
 local PATH = "persistency.json"
-local names = { "NewTracker", "NewMinimap", "NewWanted", "NewQuestNotifications", "NewItemNotifications", "NewVehicleSummon", "NewWeaponRoster", "NewCrouchIndicator", "NewDpad", "NewHealthBar", "NewStaminaBar", "NewInputHint", "NewCarHud", "NewAutoDrive", "NewCrystalCoat", "NewVehicleRadio", "NewVehicleHotkey", "NewPhoneHotkey", "NewPhoneAvatar", "NewPhoneControl", "NewBossHealthbar", "NewDialogChoices", "NewDialogSubtitles", "NewProgressBar", "NewCompass", "NewFpsCounter" }
+local names = { "NewTracker", "NewMinimap", "NewWanted", "NewQuestNotifications", "NewPhoneNotifications", "NewItemNotifications", "NewVehicleSummon", "NewWeaponRoster", "NewCrouchIndicator", "NewDpad", "NewHealthBar", "NewStaminaBar", "NewInputHint", "NewCarHud", "NewAutoDrive", "NewCrystalCoat", "NewVehicleRadio", "NewVehicleHotkey", "NewPhoneHotkey", "NewPhoneAvatar", "NewPhoneControl", "NewBossHealthbar", "NewDialogChoices", "NewDialogSubtitles", "NewProgressBar", "NewCompass", "NewFpsCounter" }
 local state
 
 local function report(message)

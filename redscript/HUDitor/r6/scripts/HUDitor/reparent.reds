@@ -263,6 +263,7 @@ public class HUDitorPhoneLayout {
   public let vehicle: wref<HUDitorBinding>;
   public let vehicleSurface: wref<HUDitorSurface>;
   public let avatar: wref<HUDitorBinding>;
+  public let notifications: wref<HUDitorBinding>;
   private let phoneCenter: Vector2;
   private let vehicleCenter: Vector2;
 
@@ -290,10 +291,19 @@ public class HUDitorPhoneLayout {
 
   private func Destination(element: gameuiActivePhoneElement) -> Vector2 {
     if Equals(element, gameuiActivePhoneElement.None) { return this.home; };
-    let call: Bool = Equals(element, gameuiActivePhoneElement.Call) || Equals(element, gameuiActivePhoneElement.IncomingCall);
-    let avatarZoom: Vector2 = Vector2(1.0, 1.0);
-    if call && IsDefined(this.avatar) && this.avatar.committed { avatarZoom = this.avatar.carrier.GetScale(); };
-    if this.zoom.X != 1.0 || this.zoom.Y != 1.0 || avatarZoom.X != 1.0 || avatarZoom.Y != 1.0 {
+    let panel: ref<HUDitorBinding>;
+    let marker: ref<inkWidget>;
+    if Equals(element, gameuiActivePhoneElement.Call) || Equals(element, gameuiActivePhoneElement.IncomingCall) {
+      panel = this.avatar;
+      marker = inkWidgetRef.Get(this.phone.callMarker);
+    };
+    if Equals(element, gameuiActivePhoneElement.Notifications) {
+      panel = this.notifications;
+      marker = inkWidgetRef.Get(this.phone.notificationMarker);
+    };
+    let panelZoom: Vector2 = Vector2(1.0, 1.0);
+    if IsDefined(panel) && panel.committed { panelZoom = panel.carrier.GetScale(); };
+    if this.zoom.X != 1.0 || this.zoom.Y != 1.0 || panelZoom.X != 1.0 || panelZoom.Y != 1.0 {
       this.phoneCenter = HUDitorPhoneLayout.FrameCenter(this.phone.phoneIconElement.widget as inkCompoundWidget, n"inputDisplayController/item_wrapper_Dpad_Down/itemSlot", this.source, this.phoneCenter);
     };
     let center: Vector2 = Vector2(this.phoneCenter.X * this.nativeScale.X, this.phoneCenter.Y * this.nativeScale.Y);
@@ -322,18 +332,17 @@ public class HUDitorPhoneLayout {
         target.Y += position.Y * vehicleScale.Y / phoneScale.Y;
       };
     };
-    if call && IsDefined(this.avatar) && this.avatar.committed {
-      let base: Vector2 = this.avatar.PhoneBaseTranslation();
-      let position: Vector2 = this.avatar.carrier.GetTranslation();
+    if IsDefined(panel) && panel.committed {
+      let base: Vector2 = panel.PhoneBaseTranslation();
+      let position: Vector2 = panel.carrier.GetTranslation();
       target.X += position.X - base.X;
       target.Y += position.Y - base.Y;
-      let marker: ref<inkWidget> = inkWidgetRef.Get(this.phone.callMarker);
-      if IsDefined(marker) && (avatarZoom.X != 1.0 || avatarZoom.Y != 1.0) {
+      if IsDefined(marker) && (panelZoom.X != 1.0 || panelZoom.Y != 1.0) {
         let dock: inkMargin = marker.GetMargin();
-        let origin: inkMargin = this.avatar.carrier.GetMargin();
+        let origin: inkMargin = panel.carrier.GetMargin();
         let adjustment: Vector2 = marker.GetTranslation();
-        target.X += (avatarZoom.X - 1.0) * (dock.left + adjustment.X + center.X - origin.left - base.X);
-        target.Y += (avatarZoom.Y - 1.0) * (dock.top + adjustment.Y + center.Y - origin.top - base.Y);
+        target.X += (panelZoom.X - 1.0) * (dock.left + adjustment.X + center.X - origin.left - base.X);
+        target.Y += (panelZoom.Y - 1.0) * (dock.top + adjustment.Y + center.Y - origin.top - base.Y);
       };
     };
     return target;
@@ -395,6 +404,8 @@ public class HUDitorBinding {
   private let basePivot: Vector2;
   private let phoneTransform: Bool;
   private let phoneIndicatorTransform: Bool;
+  public let notificationTransform: Bool;
+  private let notificationIndicator: ref<HUDitorBinding>;
   public let phoneLayout: ref<HUDitorPhoneLayout>;
 
   public func PhoneBaseTranslation() -> Vector2 { return this.baseTranslation; }
@@ -443,7 +454,8 @@ public class HUDitorBinding {
     let phone: ref<NewHudPhoneGameController> = this.owner as NewHudPhoneGameController;
     this.phoneTransform = IsDefined(phone);
     this.phoneIndicatorTransform = IsDefined(phone) && this.source == inkWidgetRef.Get(phone.phoneIconElement.slot);
-    if this.phoneTransform { this.baseTranslation = this.source.GetTranslation(); };
+    this.notificationTransform = IsDefined(phone) && this.source == inkWidgetRef.Get(phone.notificationsElement.slot);
+    if this.phoneTransform && !this.notificationTransform { this.baseTranslation = this.source.GetTranslation(); };
     let phonePaused: Bool;
     let resumePhone: Bool = this.SuspendPhoneAnimation(phonePaused);
     if this.owner.IsA(n"dialogWidgetGameController") && this.source.IsA(n"inkVerticalPanelWidget") {
@@ -457,6 +469,12 @@ public class HUDitorBinding {
     this.carrier.SetInteractive(false);
     this.carrier.SetRenderTransformPivot(Vector2(0.0, 0.0));
     this.carrier.Reparent(this.parent, this.index);
+    if this.notificationTransform {
+      this.carrier.SetMargin(inkMargin(0.0, 0.0, 0.0, 0.0));
+      this.source.Reparent(this.carrier as inkCompoundWidget);
+      this.committed = true;
+      return;
+    };
     let anchor: inkEAnchor = this.layout.anchor;
     let horizontal: Bool = Equals(anchor, inkEAnchor.TopFillHorizontaly) || Equals(anchor, inkEAnchor.CenterFillHorizontaly) || Equals(anchor, inkEAnchor.BottomFillHorizontaly) || Equals(anchor, inkEAnchor.Fill);
     let vertical: Bool = Equals(anchor, inkEAnchor.LeftFillVerticaly) || Equals(anchor, inkEAnchor.CenterFillVerticaly) || Equals(anchor, inkEAnchor.RightFillVerticaly) || Equals(anchor, inkEAnchor.Fill);
@@ -487,6 +505,12 @@ public class HUDitorBinding {
 
   public func Apply(translation: Vector2, zoom: Vector2) -> Void {
     if !this.committed || !IsDefined(this.source) { return; };
+    if this.notificationTransform {
+      let origin: Vector2 = this.NotificationOrigin();
+      this.carrier.SetTranslation(Vector2(translation.X + origin.X * (1.0 - zoom.X), translation.Y + origin.Y * (1.0 - zoom.Y)));
+      this.carrier.SetScale(zoom);
+      return;
+    };
     if this.phoneIndicatorTransform {
       let currentScale: Vector2 = this.source.GetScale();
       if currentScale.X != this.appliedScale.X { this.baseScale.X = currentScale.X; };
@@ -546,6 +570,36 @@ public class HUDitorBinding {
     };
   }
 
+  public func NotificationOrigin() -> Vector2 {
+    let margin: inkMargin = this.source.GetMargin();
+    let position: Vector2 = this.source.GetTranslation();
+    return Vector2(margin.left + position.X, margin.top + position.Y);
+  }
+
+  public func RefreshNotificationIndicator(redock: Bool) -> Void {
+    let phone: ref<NewHudPhoneGameController> = this.owner as NewHudPhoneGameController;
+    if !this.committed || !IsDefined(phone) { return; };
+    let icon: ref<inkWidget> = inkWidgetRef.Get(phone.phoneIconElement.slot);
+    if IsDefined(this.notificationIndicator) && (this.notificationIndicator.source != icon || !IsDefined(icon) || icon.parentWidget != this.notificationIndicator.carrier) {
+      this.notificationIndicator.Dispose();
+      this.notificationIndicator = null;
+    };
+    if !IsDefined(this.notificationIndicator) {
+      let offset: Vector2 = this.carrier.GetTranslation();
+      let zoom: Vector2 = this.carrier.GetScale();
+      if offset.X == 0.0 && offset.Y == 0.0 && zoom.X == 1.0 && zoom.Y == 1.0 { return; };
+      this.notificationIndicator = HUDitorBinding.Capture(icon, phone);
+      if !IsDefined(this.notificationIndicator) { return; };
+      this.notificationIndicator.Commit();
+    };
+    let layout: ref<HUDitorPhoneLayout> = this.notificationIndicator.phoneLayout;
+    if IsDefined(layout) {
+      layout.nativeScale = icon.GetScale();
+      layout.notifications = this;
+      layout.Refresh(redock);
+    };
+  }
+
   private func SuspendPhoneAnimation(out paused: Bool) -> Bool {
     paused = false;
     if !this.phoneIndicatorTransform { return false; };
@@ -560,6 +614,10 @@ public class HUDitorBinding {
 
   public func Dispose() -> Void {
     if !this.committed { return; };
+    if IsDefined(this.notificationIndicator) {
+      this.notificationIndicator.Dispose();
+      this.notificationIndicator = null;
+    };
     if this.minimapPresentation { this.SetContextVisible(true); };
     if this.presentationTransform && IsDefined(this.presentation) {
       let current: Vector2 = this.presentation.GetTranslation();
@@ -584,7 +642,7 @@ public class HUDitorBinding {
     if IsDefined(this.phoneLayout) && IsDefined(this.phoneLayout.phone) && this.phoneLayout.phone.huditorPhoneLayout == this.phoneLayout {
       this.phoneLayout.phone.huditorPhoneLayout = null;
     };
-    if IsDefined(this.source) && IsDefined(this.owner) {
+    if IsDefined(this.source) && IsDefined(this.owner) && !this.notificationTransform {
       if Equals(this.source.GetAnchor(), this.contentAnchor) { this.source.SetAnchor(this.layout.anchor); };
       let point: Vector2 = this.source.GetAnchorPoint();
       if point.X == 0.0 && point.Y == 0.0 { this.source.SetAnchorPoint(this.layout.point); };
@@ -605,8 +663,8 @@ public class HUDitorBinding {
         let translation: Vector2 = this.source.GetTranslation();
         if translation.X == 0.0 && translation.Y == 0.0 { this.source.SetTranslation(this.baseTranslation); };
       };
-      if IsDefined(this.parent) && this.source.parentWidget == this.carrier { this.source.Reparent(this.parent, this.index); };
     };
+    if IsDefined(this.source) && IsDefined(this.owner) && IsDefined(this.parent) && this.source.parentWidget == this.carrier { this.source.Reparent(this.parent, this.index); };
     if IsDefined(this.parent) { this.parent.RemoveChild(this.carrier); };
     if resumePhone {
       let phone: ref<NewHudPhoneGameController> = this.owner as NewHudPhoneGameController;
@@ -694,6 +752,7 @@ public abstract class HUDitorBindings {
         break;
       case n"NewHudPhoneGameController":
         let phone: ref<NewHudPhoneGameController> = controller as NewHudPhoneGameController;
+        HUDitorBindings.Stage(manager, n"NewPhoneNotifications", inkWidgetRef.Get(phone.notificationsElement.slot), controller);
         HUDitorBindings.Stage(manager, n"NewPhoneAvatar", inkWidgetRef.Get(phone.holoAudioCallElement.slot), controller);
         HUDitorBindings.Stage(manager, n"NewPhoneControl", inkWidgetRef.Get(phone.incomingCallElement.slot), controller);
         HUDitorBindings.Stage(manager, n"NewPhoneHotkey", inkWidgetRef.Get(phone.phoneIconElement.slot), controller);

@@ -41,6 +41,16 @@
         "Y": 1
       }
     },
+    "NewPhoneNotifications": {
+      "translation": {
+        "X": 0,
+        "Y": 0
+      },
+      "zoom": {
+        "X": 1,
+        "Y": 1
+      }
+    },
     "NewItemNotifications": {
       "translation": {
         "X": 0,

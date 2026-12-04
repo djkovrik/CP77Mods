@@ -155,7 +155,7 @@ public class HUDitorCustomSlot extends inkCustomController {
     if this.manager.IsActive() && IsDefined(this.preview) { return; };
     let allowed: Bool = true;
     if Equals(this.name, n"NewMinimap") || Equals(this.name, n"NewTracker") { allowed = !this.manager.scannerBlocked; };
-    if Equals(this.name, n"NewPhoneHotkey") || Equals(this.name, n"NewPhoneAvatar") || Equals(this.name, n"NewPhoneControl") || Equals(this.name, n"NewAutoDrive") || Equals(this.name, n"NewCrystalCoat") || Equals(this.name, n"NewVehicleRadio") || Equals(this.name, n"NewVehicleHotkey") {
+    if Equals(this.name, n"NewPhoneNotifications") || Equals(this.name, n"NewPhoneHotkey") || Equals(this.name, n"NewPhoneAvatar") || Equals(this.name, n"NewPhoneControl") || Equals(this.name, n"NewAutoDrive") || Equals(this.name, n"NewCrystalCoat") || Equals(this.name, n"NewVehicleRadio") || Equals(this.name, n"NewVehicleHotkey") {
       allowed = this.manager.sceneTier <= 2 && this.manager.visionState < 1;
     };
     for binding in this.bindings {

@@ -15,6 +15,9 @@ public class HUDitorTexts {
       case n"NewQuestNotifications":
         nameString = GetLocalizedTextByKey(n"Mod-HUDitor-Widget-Quest-Notifs"); 
         break;
+      case n"NewPhoneNotifications":
+        nameString = GetLocalizedTextByKey(n"Mod-HUDitor-Widget-Phone-Notifs");
+        break;
       case n"NewItemNotifications":
         nameString = GetLocalizedTextByKey(n"Mod-HUDitor-Widget-Item-Notifs"); 
         break;

@@ -47,6 +47,13 @@ public class HUDitorConfig {
   @runtimeProperty("ModSettings.mod", "HUDitor")
   @runtimeProperty("ModSettings.category", "Mod-HUDitor-Toggles")
   @runtimeProperty("ModSettings.category.order", "1")
+  @runtimeProperty("ModSettings.displayName", "Mod-HUDitor-Widget-Phone-Notifs")
+  @runtimeProperty("ModSettings.description", "Mod-HUDitor-Toggles-Desc")
+  public let phoneNotificationsEnabled: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "HUDitor")
+  @runtimeProperty("ModSettings.category", "Mod-HUDitor-Toggles")
+  @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.displayName", "Mod-HUDitor-Widget-Item-Notifs")
   @runtimeProperty("ModSettings.description", "Mod-HUDitor-Toggles-Desc")
   public let itemNotificationsEnabled: Bool = true;
