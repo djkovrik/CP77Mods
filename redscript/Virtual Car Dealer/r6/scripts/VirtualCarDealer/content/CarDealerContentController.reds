@@ -14,6 +14,24 @@ public class CarDealerContentController extends inkGameController {
   private let page: wref<inkCanvas>;
   private let restoreScroll: Bool;
   private let lots: wref<inkCanvas>;
+  private let lotNavigation: wref<inkCanvas>;
+  private let searchButton: wref<CustomHubButton>;
+  private let searchGlyph: wref<inkCanvas>;
+  private let searchEditor: wref<inkCanvas>;
+  private let searchInput: wref<inkTextInput>;
+  private let searchComputer: wref<Computer>;
+  private let searchPlaceholder: wref<inkText>;
+  private let searchHint: wref<inkCanvas>;
+  private let noMatches: wref<inkText>;
+  private let searchNames: array<String>;
+  private let searchQuery: String;
+  private let searching: Bool;
+  private let editingSearch: Bool;
+  private let returnLot: Int32;
+  private let returnVariant: Int32;
+  private let returnPosition: Float;
+  private let pickedResult: Bool;
+  private let revealLot: Bool;
   private let lotNumber: wref<inkText>;
   private let wallet: wref<inkText>;
   private let catalogTab: wref<CustomHubButton>;
@@ -45,6 +63,8 @@ public class CarDealerContentController extends inkGameController {
     this.vehicleVariantIndex = 0;
     this.listPosition = 0.0;
     this.restoreScroll = false;
+    this.revealLot = false;
+    this.searchQuery = "";
 
     let root = this.GetRootCompoundWidget();
     root.RemoveAllChildren();
@@ -73,6 +93,7 @@ public class CarDealerContentController extends inkGameController {
     if ArraySize(this.vehiclesStock) > 0 {
       this.CreateDealerList();
       this.CreateDealerCard();
+      this.CreateSearchHint();
     };
 
     this.OpenCatalog();
@@ -84,7 +105,13 @@ public class CarDealerContentController extends inkGameController {
   }
 
   protected cb func OnArrangeChildrenComplete() -> Bool {
-    if this.restoreScroll && !this.selling && IsDefined(this.listScroll) {
+    if this.selling || !IsDefined(this.listScroll) {
+      return false;
+    };
+    if this.revealLot {
+      this.revealLot = false;
+      this.listScroll.EnsureVisible(this.rows[this.vehicleIndex].GetRootWidget());
+    } else if this.restoreScroll {
       this.restoreScroll = false;
       this.listScroll.SetScrollPosition(this.listPosition);
     };
@@ -92,8 +119,12 @@ public class CarDealerContentController extends inkGameController {
 
   protected cb func OnUninitialize() -> Bool {
     this.CloseFullName(false);
+    if this.searching {
+      this.EndSearchInput();
+    };
     this.listScroll = null;
     ArrayClear(this.rows);
+    ArrayClear(this.searchNames);
   }
 
   private func Button(parent: ref<inkCompoundWidget>, name: CName, text: String, x: Float, y: Float, width: Float, height: Float) -> ref<CustomHubButton> {
@@ -109,19 +140,23 @@ public class CarDealerContentController extends inkGameController {
     let header: ref<inkCanvas> = DealerWidgets.Canvas(this.page, n"Header", 0.0, 0.0, 2560.0, 114.0);
     this.lots = DealerWidgets.Canvas(header, n"Lots", 28.0, 0.0, 682.0, 114.0);
     
-    let label: ref<inkText> = DealerWidgets.Text(this.lots, GetLocalizedTextByKey(n"Mod-Car-Dealer-Lots"), 46, n"MainColors.White");
+    this.lotNavigation = DealerWidgets.Canvas(this.lots, n"LotNavigation", 0.0, 0.0, 600.0, 114.0);
+    let label: ref<inkText> = DealerWidgets.Text(this.lotNavigation, GetLocalizedTextByKey(n"Mod-Car-Dealer-Lots"), 46, n"MainColors.White");
     label.SetMargin(20.0, 23.0, 0.0, 0.0);
     
     let count = ArraySize(this.vehiclesStock);
     
     if count > 1 {
-      this.Button(this.lots, n"PrevLot", "", 230.0, 22.0, 76.0, 68.0).SetArrow(true);
-      this.Button(this.lots, n"NextLot", "", 526.0, 22.0, 76.0, 68.0).SetArrow(false);
+      this.Button(this.lotNavigation, n"PrevLot", "", 180.0, 22.0, 76.0, 68.0).SetArrow(true);
+      this.Button(this.lotNavigation, n"NextLot", "", 476.0, 22.0, 76.0, 68.0).SetArrow(false);
     };
 
-    let counter: ref<inkCanvas> = DealerWidgets.Canvas(this.lots, n"Counter", 310.0, 12.0, 212.0, 86.0);
+    let counter: ref<inkCanvas> = DealerWidgets.Canvas(this.lotNavigation, n"Counter", 260.0, 12.0, 212.0, 86.0);
     this.lotNumber = DealerWidgets.Text(counter, "", 43, n"MainColors.White");
     DealerWidgets.Center(this.lotNumber);
+    if count > 0 {
+      this.CreateSearchControls();
+    };
     this.Rule(this.lots, 698.0, 17.0, 2.0, 78.0);
     this.catalogTab = this.Button(header, n"Catalog", GetLocalizedTextByKey(n"Mod-Car-Dealer-Catalog"), 772.0, 18.0, 270.0, 76.0);
     
@@ -143,6 +178,321 @@ public class CarDealerContentController extends inkGameController {
     this.Rule(header, 0.0, 112.0, 2560.0, 2.0);
   }
 
+  private func CreateSearchControls() {
+    this.searchButton = this.Button(this.lots, n"SearchLots", "", 606.0, 22.0, 76.0, 68.0);
+    
+    let button = this.searchButton.GetRootCompoundWidget();
+    this.searchGlyph = DealerWidgets.Canvas(button, n"Magnifier", 0.0, 0.0, 76.0, 68.0);
+    
+    let handle: ref<inkRectangle> = new inkRectangle();
+    handle.SetSize(5.0, 19.0);
+    handle.SetMargin(45.0, 37.0, 0.0, 0.0);
+    handle.SetRenderTransformPivot(0.5, 0.0);
+    handle.SetRotation(-45.0);
+    DealerWidgets.Color(handle, n"MainColors.White");
+    handle.Reparent(this.searchGlyph);
+    
+    let rim: ref<inkCircle> = new inkCircle();
+    rim.SetSegmentsNumber(32u);
+    rim.SetSize(30.0, 30.0);
+    rim.SetMargin(18.0, 13.0, 0.0, 0.0);
+    DealerWidgets.Color(rim, n"MainColors.White");
+    rim.Reparent(this.searchGlyph);
+    
+    let lens: ref<inkCircle> = new inkCircle();
+    lens.SetSegmentsNumber(32u);
+    lens.SetSize(21.0, 21.0);
+    lens.SetMargin(22.5, 17.5, 0.0, 0.0);
+    DealerWidgets.Color(lens, n"MainColors.Black");
+    lens.Reparent(this.searchGlyph);
+    button.RegisterToCallback(n"OnEnter", this, n"OnSearchHover");
+    button.RegisterToCallback(n"OnLeave", this, n"OnSearchLeave");
+
+    let field = DealerWidgets.Canvas(this.lots, n"SearchField", 0.0, 22.0, 586.0, 68.0);
+    field.SetInteractive(true);
+    field.RegisterToCallback(n"OnRelease", this, n"OnSearchFieldClick");
+    
+    this.searchEditor = field;
+    DealerWidgets.Fill(field, n"MainColors.Black", 0.70);
+    
+    let border = new DealerBorder();
+    border.SetAnchor(inkEAnchor.Fill);
+    border.SetThickness(2.0);
+    DealerWidgets.Color(border, n"MainColors.Blue");
+    border.Reparent(field);
+
+    let prompt: String = GetLocalizedTextByKey(n"Mod-Car-Dealer-Search");
+    let textMargin = inkMargin(20.0, 6.0, 0.0, 0.0);
+    this.searchPlaceholder = DealerWidgets.Text(field, prompt, 40, n"MainColors.White", n"Regular");
+    this.searchPlaceholder.SetMargin(textMargin);
+    this.searchPlaceholder.SetVerticalAlignment(textVerticalAlignment.Top);
+    this.searchPlaceholder.SetOpacity(0.60);
+    
+    let input: ref<inkTextInput> = new inkTextInput();
+    input.SetName(n"SearchInput");
+    input.SetMargin(textMargin);
+    input.SetSize(550.0, field.GetHeight() - textMargin.top);
+    input.SetFontFamily("base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily");
+    input.SetFontStyle(n"Regular");
+    input.SetFontSize(40);
+    input.SetVerticalAlignment(textVerticalAlignment.Top);
+    input.SetLetterCase(textLetterCase.OriginalCase);
+    input.SetMaxChars(128u);
+    input.SetInteractive(false);
+    input.SetSupportFocus(true);
+    
+    DealerWidgets.Color(input, n"MainColors.White");
+    
+    input.Reparent(field);
+    input.RegisterToCallback(n"OnTextChanged", this, n"OnSearchTextChanged");
+    input.RegisterToCallback(n"OnInputKey", this, n"OnSearchKey");
+    input.RegisterToCallback(n"OnFocusLost", this, n"OnSearchFocusLost");
+    
+    this.searchInput = input;
+    this.searchEditor.SetVisible(false);
+  }
+
+  private func CreateSearchHint() {
+    this.searchHint = DealerWidgets.Canvas(this.page, n"SearchHint", 270.0, 97.0, 440.0, 62.0);
+    DealerWidgets.Fill(this.searchHint, n"MainColors.Black", 0.95);
+    
+    let label = DealerWidgets.Text(this.searchHint, GetLocalizedTextByKey(n"Mod-Car-Dealer-Search"), 36, n"MainColors.White");
+    DealerWidgets.Center(label);
+    
+    this.searchHint.SetVisible(false);
+  }
+
+  protected cb func OnSearchHover(evt: ref<inkPointerEvent>) -> Bool {
+    this.searchHint.SetVisible(!this.searching && !this.selling && !IsDefined(this.fullNamePanel));
+  }
+
+  protected cb func OnSearchLeave(evt: ref<inkPointerEvent>) -> Bool {
+    this.searchHint.SetVisible(false);
+  }
+
+  private func OpenSearch() {
+    if this.searching || this.selling || ArraySize(this.rows) == 0 {
+      return;
+    };
+
+    this.listScroll.UpdateScrollPositionFromScrollArea();
+    this.returnPosition = this.listScroll.GetScrollPosition();
+    this.returnLot = this.vehicleIndex;
+    this.returnVariant = this.vehicleVariantIndex;
+    this.pickedResult = false;
+    this.restoreScroll = false;
+    this.revealLot = false;
+    this.searchHint.SetVisible(false);
+    this.searchGlyph.SetVisible(false);
+    this.searchButton.SetText("×");
+    this.lotNavigation.SetVisible(false);
+    this.searchEditor.SetVisible(true);
+    this.searching = true;
+    this.searchComputer = this.GetOwnerEntity() as Computer;
+    
+    if IsDefined(this.searchComputer) {
+      this.searchComputer.dealerSearchOwner = this;
+    };
+
+    this.searchInput.SetText("");
+    this.searchPlaceholder.SetVisible(true);
+    this.RegisterToGlobalInputCallback(n"OnPreOnPress", this, n"OnSearchActionPress");
+    this.RegisterToGlobalInputCallback(n"OnPreOnRelease", this, n"OnSearchActionRelease");
+    
+    this.FocusSearch();
+  }
+
+  private func FocusSearch() {
+    this.editingSearch = true;
+    this.searchInput.SetInteractive(true);
+    this.RequestSetFocus(this.searchInput);
+    this.searchInput.RequestFocus();
+  }
+
+  private func BlurSearch() {
+    if this.editingSearch {
+      this.editingSearch = false;
+      this.searchInput.RequestUnfocus();
+      this.RequestSetFocus(null);
+      this.searchInput.SetInteractive(false);
+    };
+  }
+
+  protected cb func OnSearchFieldClick(evt: ref<inkPointerEvent>) -> Bool {
+    if this.searching && !this.editingSearch && !IsDefined(this.fullNamePanel) &&
+       (evt.IsAction(n"click") || evt.IsAction(n"click_devices") || evt.IsAction(n"tap") || evt.IsAction(n"mouse_left")) {
+      this.FocusSearch();
+    };
+  }
+
+  protected cb func OnSearchFocusLost(evt: ref<inkEvent>) -> Bool {
+    this.editingSearch = false;
+    this.searchInput.SetInteractive(false);
+  }
+
+  protected cb func OnSearchKey(evt: ref<inkKeyInputEvent>) -> Bool {
+    if this.searching && Equals(evt.GetKey(), EInputKey.IK_Enter) {
+      evt.Handle();
+      evt.Consume();
+      if Equals(evt.GetAction(), EInputAction.IACT_Release) {
+        this.BlurSearch();
+      };
+    };
+  }
+
+  protected cb func OnSearchActionPress(evt: ref<inkPointerEvent>) -> Bool {
+    if evt.IsAction(n"click") && IsDefined(evt.GetTarget()) && !this.IsWithinWidget(evt.GetTarget(), this.page) {
+      this.CloseFullName(false);
+      this.CloseSearch(false);
+      return false;
+    };
+    if this.IsSearchBackAction(evt) {
+      if !this.IsSearchPageVisible() {
+        this.CloseSearch(false);
+        return false;
+      };
+      evt.Handle();
+      evt.Consume();
+    } else if this.editingSearch 
+      && evt.IsAction(n"mouse_left") 
+      && !this.IsWithinWidget(evt.GetTarget(), this.searchEditor) {
+        this.BlurSearch();
+    };
+  }
+
+  private func IsSearchBackAction(evt: ref<inkPointerEvent>) -> Bool {
+    return evt.IsAction(n"back") || evt.IsAction(n"cancel") || evt.IsAction(n"UI_Cancel") || evt.IsAction(n"UI_Exit");
+  }
+
+  private func IsWithinWidget(widget: wref<inkWidget>, parent: wref<inkWidget>) -> Bool {
+    while IsDefined(widget) {
+      if Equals(widget, parent) {
+        return true;
+      };
+      widget = widget.GetParentWidget();
+    };
+    return false;
+  }
+
+  public func IsSearchPageVisible() -> Bool {
+    let widget: wref<inkWidget> = this.searchEditor;
+    while IsDefined(widget) {
+      if !widget.IsVisible() {
+        return false;
+      };
+      widget = widget.GetParentWidget();
+    };
+    return this.searching;
+  }
+
+  protected cb func OnSearchActionRelease(evt: ref<inkPointerEvent>) -> Bool {
+    if this.IsSearchBackAction(evt) {
+      evt.Handle();
+      evt.Consume();
+
+      if evt.IsAction(n"back") {
+        if IsDefined(this.fullNamePanel) {
+          this.CloseFullName(true);
+        } else {
+          this.CloseSearch(true);
+        };
+      };
+    };
+  }
+
+  protected cb func OnSearchTextChanged(value: String) -> Bool {
+    if !this.searching || IsDefined(this.fullNamePanel) {
+      return false;
+    };
+
+    let query = UTF8StrLower(this.searchInput.GetText());
+    this.searchPlaceholder.SetVisible(Equals(query, ""));
+    if Equals(query, this.searchQuery) {
+      return false;
+    };
+
+    this.searchQuery = query;
+    let first: Int32 = -1;
+    let keepSelection: Bool;
+    let i: Int32 = 0;
+    let all = Equals(query, "");
+    for name in this.searchNames {
+      let show = all || StrContains(name, query);
+      let row = this.rows[i].GetRootWidget();
+      if NotEquals(row.IsVisible(), show) {
+        row.SetVisible(show);
+      };
+      if show {
+        if first < 0 { first = i; };
+        if i == this.vehicleIndex { keepSelection = true; };
+      };
+      i += 1;
+    };
+
+    this.noMatches.SetVisible(first < 0);
+    this.detail.SetVisible(first >= 0);
+    this.revealLot = first >= 0;
+
+    if first >= 0 && !keepSelection {
+      this.SelectLot(first);
+    };
+  }
+
+  private func RememberSearchChoice() {
+    this.returnLot = this.vehicleIndex;
+    this.returnVariant = this.vehicleVariantIndex;
+    this.pickedResult = true;
+  }
+
+  private func EndSearchInput() {
+    this.searching = false;
+    if IsDefined(this.searchComputer) && IsDefined(this.searchComputer.dealerSearchOwner) &&
+       Equals(this.searchComputer.dealerSearchOwner.GetRootWidget(), this.GetRootWidget()) {
+      this.searchComputer.dealerSearchOwner = null;
+    };
+
+    this.searchComputer = null;
+    this.BlurSearch();
+    this.UnregisterFromGlobalInputCallback(n"OnPreOnPress", this, n"OnSearchActionPress");
+    this.UnregisterFromGlobalInputCallback(n"OnPreOnRelease", this, n"OnSearchActionRelease");
+  }
+
+  private func CloseSearch(restoreCursor: Bool) {
+    if !this.searching {
+      return;
+    };
+    this.EndSearchInput();
+    if NotEquals(this.searchQuery, "") {
+      for row in this.rows {
+        row.GetRootWidget().SetVisible(true);
+      };
+    };
+
+    this.searchQuery = "";
+    this.searchEditor.SetVisible(false);
+    this.searchButton.SetText("");
+    this.searchGlyph.SetVisible(true);
+    this.lotNavigation.SetVisible(true);
+    this.noMatches.SetVisible(false);
+    this.detail.SetVisible(true);
+    this.rows[this.vehicleIndex].Select(false);
+    this.vehicleIndex = this.returnLot;
+    this.vehicleVariantIndex = this.returnVariant;
+    this.rows[this.vehicleIndex].Select(true);
+    this.ShowDealerCurrentPage();
+    this.listPosition = this.returnPosition;
+    this.restoreScroll = !this.pickedResult;
+    this.revealLot = this.pickedResult;
+    
+    if restoreCursor {
+      if this.searchButton.IsHovered() {
+        this.searchHint.SetVisible(true);
+      } else {
+        this.SetCursorOverWidget(this.searchButton.GetRootWidget());
+      };
+    };
+  }
+
   private func CreateDealerList() {
     let list: ref<inkCanvas> = DealerWidgets.Canvas(this.catalog, n"LotList", 20.0, 12.0, 688.0, 854.0);
     list.SetInteractive(true);
@@ -156,12 +506,19 @@ public class CarDealerContentController extends inkGameController {
       row.SetListRow();
       let root = row.GetRootCompoundWidget();
       let title = DealerNameController.Create(root, 36.0, 0.0, 612.0, 118.0, 42);
-      title.SetNameText(GetLocalizedTextByKey(bundle.variants[0].record.DisplayName()));
+      let name = GetLocalizedTextByKey(bundle.variants[0].record.DisplayName());
+      title.SetNameText(name);
+      ArrayPush(this.searchNames, UTF8StrLower(name));
+      root.SetAffectsLayoutWhenHidden(false);
       this.Rule(root, 0.0, 118.0, 672.0, 2.0);
       ArrayPush(this.rows, row);
       i += 1;
     };
 
+    this.noMatches = DealerWidgets.Text(this.catalog, GetLocalizedTextByKey(n"Mod-Car-Dealer-NoMatches"), 40, n"MainColors.White", n"Regular");
+    this.noMatches.SetMargin(54.0, 34.0, 0.0, 0.0);
+    this.noMatches.SetWrapping(true, 628.0);
+    this.noMatches.SetVisible(false);
     this.Rule(this.catalog, 726.0, 0.0, 2.0, 884.0);
   }
 
@@ -283,7 +640,15 @@ public class CarDealerContentController extends inkGameController {
 
   protected cb func OnLotClick(widget: wref<inkWidget>) -> Bool {
     if !this.selling && !IsDefined(this.fullNamePanel) {
-      this.SelectLot(StringToInt(NameToString(widget.GetName())));
+      let index = StringToInt(NameToString(widget.GetName()));
+      if !widget.IsVisible() {
+        return false;
+      };
+      this.SelectLot(index);
+      if this.searching {
+        this.BlurSearch();
+        this.RememberSearchChoice();
+      };
     };
   }
 
@@ -296,7 +661,9 @@ public class CarDealerContentController extends inkGameController {
     this.vehicleIndex = index;
     this.vehicleVariantIndex = 0;
     this.rows[index].Select(true);
-    this.listScroll.EnsureVisible(this.rows[index].GetRootWidget());
+    if !this.revealLot {
+      this.listScroll.EnsureVisible(this.rows[index].GetRootWidget());
+    };
     this.ShowDealerCurrentPage();
   }
 
@@ -313,6 +680,13 @@ public class CarDealerContentController extends inkGameController {
     };
 
     switch action {
+      case n"SearchLots":
+        if this.searching {
+          this.CloseSearch(true);
+        } else {
+          this.OpenSearch();
+        };
+        break;
       case n"Catalog":
         if this.selling {
           this.OpenCatalog();
@@ -340,13 +714,21 @@ public class CarDealerContentController extends inkGameController {
       case n"NextVersion":
         let count = ArraySize(this.vehiclesStock[this.vehicleIndex].variants);
         this.vehicleVariantIndex = (this.vehicleVariantIndex + count + (Equals(action, n"PrevVersion") ? -1 : 1)) % count;
+        if this.searching {
+          this.BlurSearch();
+          this.RememberSearchChoice();
+        };
         this.ShowDealerCurrentPage();
         break;
       case n"FullName":
         this.ShowFullName(GetLocalizedTextByKey(this.vehiclesStock[this.vehicleIndex].variants[this.vehicleVariantIndex].record.DisplayName()), widget);
         break;
       case n"Buy":
-        if !this.selling && this.buy.IsEnabled() {
+        if !this.editingSearch && !this.selling && this.detail.IsVisible() && this.buy.IsEnabled() {
+          if this.searching {
+            this.BlurSearch();
+            this.RememberSearchChoice();
+          };
           this.DealerBuyCurrentVehicle();
         };
         break;
@@ -384,8 +766,10 @@ public class CarDealerContentController extends inkGameController {
     if ArraySize(this.rows) > 0 {
       this.rows[this.vehicleIndex].Select(true);
       this.ShowDealerCurrentPage();
-      this.listScroll.SetScrollPosition(this.listPosition);
-      this.restoreScroll = this.listPosition > 0.0;
+      if !this.revealLot {
+        this.listScroll.SetScrollPosition(this.listPosition);
+        this.restoreScroll = this.listPosition > 0.0;
+      };
     } else {
       this.RefreshBalance();
       this.catalog.RemoveAllChildren();
@@ -406,11 +790,16 @@ public class CarDealerContentController extends inkGameController {
       return; 
     };
 
-    if IsDefined(this.listScroll) {
+    if this.searching {
+      this.CloseSearch(false);
+    } else if IsDefined(this.listScroll) && !this.restoreScroll && !this.revealLot {
       this.listScroll.UpdateScrollPositionFromScrollArea();
       this.listPosition = this.listScroll.GetScrollPosition();
     };
     this.selling = true;
+    if IsDefined(this.searchHint) {
+      this.searchHint.SetVisible(false);
+    };
     this.catalog.SetVisible(false);
     this.garage.SetVisible(true);
     this.lots.SetVisible(false);
@@ -508,6 +897,10 @@ public class CarDealerContentController extends inkGameController {
       return; 
     };
 
+    if this.searching {
+      this.BlurSearch();
+      this.searchEditor.SetInteractive(false);
+    };
     this.returnTarget = target;
     let host = this.selling ? this.garage : this.detail;
     let width = host.GetWidth();
@@ -523,8 +916,10 @@ public class CarDealerContentController extends inkGameController {
     label.SetWrapping(true, width - 120.0, textWrappingPolicy.PerCharacter);
     let back = this.Button(this.fullNamePanel, n"Back", GetLocalizedTextByKey(n"Mod-Car-Dealer-Back"), 40.0, height - 120.0, 350.0, 82.0);
     this.SetCursorOverWidget(back.GetRootWidget());
-    this.RegisterToGlobalInputCallback(n"OnPreOnPress", this, n"OnNameBackPress");
-    this.RegisterToGlobalInputCallback(n"OnPreOnRelease", this, n"OnNameBackRelease");
+    if !this.searching {
+      this.RegisterToGlobalInputCallback(n"OnPreOnPress", this, n"OnNameBackPress");
+      this.RegisterToGlobalInputCallback(n"OnPreOnRelease", this, n"OnNameBackRelease");
+    };
   }
 
   protected cb func OnNameBackPress(evt: ref<inkPointerEvent>) -> Bool {
@@ -547,8 +942,12 @@ public class CarDealerContentController extends inkGameController {
       return; 
     };
 
-    this.UnregisterFromGlobalInputCallback(n"OnPreOnPress", this, n"OnNameBackPress");
-    this.UnregisterFromGlobalInputCallback(n"OnPreOnRelease", this, n"OnNameBackRelease");
+    if this.searching {
+      this.searchEditor.SetInteractive(true);
+    } else {
+      this.UnregisterFromGlobalInputCallback(n"OnPreOnPress", this, n"OnNameBackPress");
+      this.UnregisterFromGlobalInputCallback(n"OnPreOnRelease", this, n"OnNameBackRelease");
+    };
    
     (this.fullNamePanel.GetParentWidget() as inkCompoundWidget).RemoveChild(this.fullNamePanel);
     this.fullNamePanel = null;
@@ -569,6 +968,37 @@ public class CarDealerContentController extends inkGameController {
 
   @if(ModuleExists("CarDealer.Sell"))
   private final func ShouldShowSellButton() -> Bool = false
+}
+
+@addField(Computer)
+public let dealerSearchOwner: wref<CarDealerContentController>;
+
+@addField(Computer)
+public let dealerSearchExitDown: Bool;
+
+// UI_Exit also reaches the world device directly. Swallow the paired release
+// even if Back already dismissed this computer's search in the Ink callback.
+@wrapMethod(InteractiveDevice)
+protected cb func OnAction(action: ListenerAction, consumer: ListenerActionConsumer) -> Bool {
+  if Equals(ListenerAction.GetName(action), n"UI_Exit") {
+    let computer = this as Computer;
+    if IsDefined(computer) {
+      let pressed = ListenerAction.IsButtonJustPressed(action);
+      let released = ListenerAction.IsButtonJustReleased(action);
+      let active = IsDefined(computer.dealerSearchOwner) && computer.dealerSearchOwner.IsSearchPageVisible();
+      if pressed {
+        computer.dealerSearchExitDown = active;
+      };
+      let block = active || (released && computer.dealerSearchExitDown);
+      if released {
+        computer.dealerSearchExitDown = false;
+      };
+      if block {
+        return true;
+      };
+    };
+  };
+  return wrappedMethod(action, consumer);
 }
 
 class DealerPageLayout extends inkLogicController {
