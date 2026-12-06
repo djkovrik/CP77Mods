@@ -79,6 +79,24 @@ private final func ReducedLootHasAuthoredCaseLoot() -> Bool {
 }
 
 @addMethod(gameLootContainerBase)
+public final func ReducedLootClothingContainer() -> Bool {
+  let ps: ref<gameLootContainerBasePS>;
+  if !IsDefined(this as gameContainerObjectBase) || this.IsShardContainer() || !this.IsLogicReady() || this.m_markAsQuest || !this.useAreaLoot || TDBID.IsValid(this.contentAssignment) || ArraySize(this.lootTables) != 0 { return false; };
+  switch this.containerType {
+    case gamedataContainerType.Body:
+    case gamedataContainerType.QuestContainer:
+    case gamedataContainerType.ShardCaseContainer:
+    case gamedataContainerType.Count:
+    case gamedataContainerType.Invalid:
+      return false;
+  };
+  ps = this.GetPS();
+  if IsDefined(ps) && (ps.IsDisabled() || ps.IsMarkedAsQuest()) { return false; };
+  if Equals(this.containerType, gamedataContainerType.WeaponContainer) && !IsDefined(ps) { return false; };
+  return !this.ReducedLootHasAuthoredCaseLoot();
+}
+
+@addMethod(gameLootContainerBase)
 public final func ReducedLootOrdinaryCase() -> Bool {
   let mode: ReducedLootWeaponCaseMode;
   return this.ReducedLootCheckContainer(mode);
@@ -126,16 +144,24 @@ protected cb func OnInventoryFilledEvent(evt: ref<ContainerFilledEvent>) -> Bool
   let candidate: ReducedLootStack;
   let chances: array<Uint8>;
   let mode: ReducedLootWeaponCaseMode;
-  if !this.ReducedLootCheckContainer(mode) { return result; };
+  let ordinary: Bool;
+  let clothing: Bool;
   source = this.GetEntityID();
   system = ReducedLootSession.Get(this.GetGame());
   if !IsDefined(system) || system.SeenContainer(source.hash) { return result; };
+  clothing = this.ReducedLootClothingContainer();
+  ordinary = this.ReducedLootCheckContainer(mode);
+  if !ordinary && !clothing { return result; };
   epoch = system.epoch;
   if source.hash == 0ul || NotEquals(GameInstance.FindEntityByID(this.GetGame(), source), this) { return result; };
   if !GameInstance.GetTransactionSystem(this.GetGame()).GetItemList(this, items) { return result; };
   for item in items {
-    if ReducedLootPolicy.Snapshot(item, candidate, mode) && (candidate.category < 12 || !system.PersonalWeapon(candidate.id, false)) {
-      ArrayPush(stacks, candidate);
+    if ReducedLootPolicy.Snapshot(item, candidate, mode) {
+      if candidate.category == 2 {
+        if clothing && !system.PersonalItem(candidate.id, false) { ArrayPush(stacks, candidate); };
+      } else {
+        if ordinary && (candidate.category < 12 || !system.PersonalItem(candidate.id, false)) { ArrayPush(stacks, candidate); };
+      };
     };
   };
   if ArraySize(stacks) > 0 && system.ClaimContainer(source.hash, epoch) {

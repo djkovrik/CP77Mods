@@ -1,6 +1,6 @@
 module ReducedLoot
 
-public struct ReducedLootPersonalItem {
+public struct ReducedLootIndexedItem {
   public let item: ItemID;
   public let previous: Int32;
 }
@@ -21,7 +21,7 @@ public class ReducedLootSession extends ScriptableSystem {
   private let bodies: ref<inkIntHashMap>;
   private let decisions: array<ReducedLootBodyDecision>;
   private let personalHeads: ref<inkIntHashMap>;
-  private let personal: array<ReducedLootPersonalItem>;
+  private let personal: array<ReducedLootIndexedItem>;
   private let profiles: array<Uint8>;
 
   public final static func Get(game: GameInstance) -> ref<ReducedLootSession> {
@@ -121,27 +121,32 @@ public class ReducedLootSession extends ScriptableSystem {
   }
 
   // Both body adapters establish the first false-to-true loot generation. A failed removal consumes it too.
-  public final func ClaimBody(source: Uint64, epoch: Uint32, item: ItemID) -> Bool {
+  public final func ClaimBody(source: Uint64, epoch: Uint32, stacks: script_ref<array<ReducedLootStack>>, out rolls: array<Bool>) -> Bool {
     let row: ReducedLootBodyDecision;
     let values: array<Uint8>;
+    let claimed: Bool;
     RWLock.Acquire(this.lock);
-    if this.Active() && this.epoch == epoch && source != 0ul && !this.bodies.KeyExist(source) {
+    claimed = this.Active() && this.epoch == epoch && source != 0ul && ArraySize(Deref(stacks)) > 0 && !this.bodies.KeyExist(source);
+    if claimed {
       values = this.settings.Profile();
       row.profile = this.Intern(values);
-      row.item = item;
-      row.remove = ReducedLootSession.Roll(values[8]);
       this.bodies.Insert(source, ArraySize(this.decisions));
-      ArrayPush(this.decisions, row);
+      for stack in Deref(stacks) {
+        row.item = stack.id;
+        row.remove = ReducedLootSession.Roll(values[stack.category]);
+        ArrayPush(this.decisions, row);
+        ArrayPush(rolls, row.remove);
+      };
     };
     RWLock.Release(this.lock);
-    return row.remove;
+    return claimed;
   }
 
-  public final func ConfirmBodyRemoval(source: Uint64, epoch: Uint32, item: ItemID) -> Void {
+  public final func ConfirmBodyRemoval(source: Uint64, epoch: Uint32, item: ItemID, slot: Int32) -> Void {
     let index: Int32;
     RWLock.Acquire(this.lock);
     if this.epoch == epoch && IsDefined(this.bodies) && this.bodies.KeyExist(source) {
-      index = this.bodies.Get(source);
+      index = this.bodies.Get(source) + slot;
       if ReducedLootSession.Exact(this.decisions[index].item, item) {
         this.decisions[index].applied = true;
       };
@@ -153,8 +158,8 @@ public class ReducedLootSession extends ScriptableSystem {
     return Equals(a.id, b.id) && a.rngSeed == b.rngSeed && a.uniqueCounter == b.uniqueCounter && a.flags == b.flags;
   }
 
-  public final func PersonalWeapon(id: ItemID, remember: Bool) -> Bool {
-    let mark: ReducedLootPersonalItem;
+  public final func PersonalItem(id: ItemID, remember: Bool) -> Bool {
+    let mark: ReducedLootIndexedItem;
     let bucket: Uint64 = TDBID.ToNumber(id.id) ^ Cast<Uint64>(id.rngSeed);
     let i: Int32 = -1;
     RWLock.Acquire(this.lock);
@@ -178,16 +183,17 @@ public class ReducedLootSession extends ScriptableSystem {
 public func CompleteAction(gameInstance: GameInstance) -> Void {
   let data: wref<gameItemData> = this.GetItemData();
   if IsDefined(this.GetExecutor() as PlayerPuppet) && IsDefined(data) && data.GetQuantity() > 0 && !data.HasTag(n"Quest") && !data.HasTag(n"UnequipBlocked") {
-    ReducedLootRememberWeapon(gameInstance, data.GetID());
+    ReducedLootRememberPersonalItem(gameInstance, data.GetID());
   };
   wrappedMethod(gameInstance);
 }
 
-public func ReducedLootRememberWeapon(game: GameInstance, id: ItemID) -> Void {
+public func ReducedLootRememberPersonalItem(game: GameInstance, id: ItemID) -> Void {
   let system: ref<ReducedLootSession>;
-  if ItemID.IsValid(id) && Equals(RPGManager.GetItemCategory(id), gamedataItemCategory.Weapon) {
+  let category: gamedataItemCategory = RPGManager.GetItemCategory(id);
+  if Equals(category, gamedataItemCategory.Weapon) || Equals(category, gamedataItemCategory.Clothing) {
     system = ReducedLootSession.Get(game);
-    if IsDefined(system) { system.PersonalWeapon(id, true); };
+    if IsDefined(system) { system.PersonalItem(id, true); };
   };
 }
 
@@ -195,7 +201,7 @@ public func ReducedLootRememberWeapon(game: GameInstance, id: ItemID) -> Void {
 public final static func DropManyItems(gameInstance: GameInstance, obj: wref<GameObject>, const items: script_ref<[ItemModParams]>) -> Void {
   if IsDefined(obj as PlayerPuppet) {
     for entry in Deref(items) {
-      if entry.quantity > 0 { ReducedLootRememberWeapon(gameInstance, entry.itemID); };
+      if entry.quantity > 0 { ReducedLootRememberPersonalItem(gameInstance, entry.itemID); };
     };
   };
   wrappedMethod(gameInstance, obj, items);

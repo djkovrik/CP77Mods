@@ -7,7 +7,7 @@ public struct ReducedLootStack {
 }
 
 public abstract class ReducedLootPolicy {
-  public final static func Category(record: wref<Item_Record>, opt weaponData: wref<gameItemData>) -> Int32 {
+  public final static func Category(record: wref<Item_Record>, opt weaponData: wref<gameItemData>, opt inventoryClothing: Bool) -> Int32 {
     let id: TweakDBID;
     let kind: gamedataItemType;
     let consumable: ref<ConsumableItem_Record>;
@@ -20,6 +20,7 @@ public abstract class ReducedLootPolicy {
       return -1;
     };
     if IsDefined(record as ItemRecipe_Record) { return -1; };
+    if inventoryClothing && Equals(record.ItemCategory().Type(), gamedataItemCategory.Clothing) { return 2; };
     if IsDefined(weaponData) && Equals(record.ItemCategory().Type(), gamedataItemCategory.Weapon) {
       if !IsDefined(record as WeaponItem_Record) || RPGManager.IsItemBroken(weaponData) || !weaponData.HasStatData(gamedataStatType.Quality) { return -1; };
       switch weaponData.GetStatValueByType(gamedataStatType.Quality) {
@@ -53,16 +54,6 @@ public abstract class ReducedLootPolicy {
       case t"Items.GenericJunkItem9":
       case t"Items.GenericJunkItem10":
         return Equals(kind, gamedataItemType.Gen_Junk) ? 1 : -1;
-      case t"Items.Glasses_01_basic_03":
-        return Equals(kind, gamedataItemType.Clo_Face) ? 2 : -1;
-      case t"Items.Helmet_03_old_01":
-        return Equals(kind, gamedataItemType.Clo_Head) ? 2 : -1;
-      case t"Items.FormalShoes_01_basic_01":
-        return Equals(kind, gamedataItemType.Clo_Feet) ? 2 : -1;
-      case t"Items.Undershirt_03_basic_04":
-        return Equals(kind, gamedataItemType.Clo_InnerChest) ? 2 : -1;
-      case t"Items.Pants_09_old_03":
-        return Equals(kind, gamedataItemType.Clo_Legs) ? 2 : -1;
       case t"Items.FirstAidWhiffVLegendaryPlus":
         return Equals(kind, gamedataItemType.Con_Inhaler) ? 4 : -1;
       case t"Items.BonesMcCoy70VLegendaryPlus":
@@ -94,6 +85,20 @@ public abstract class ReducedLootPolicy {
       case t"Items.QuickHackLegendaryMaterial1":
         return Equals(kind, gamedataItemType.Gen_CraftingMaterial) ? 8 : -1;
     };
+    if !inventoryClothing {
+      switch id {
+        case t"Items.Glasses_01_basic_03":
+          return Equals(kind, gamedataItemType.Clo_Face) ? 2 : -1;
+        case t"Items.Helmet_03_old_01":
+          return Equals(kind, gamedataItemType.Clo_Head) ? 2 : -1;
+        case t"Items.FormalShoes_01_basic_01":
+          return Equals(kind, gamedataItemType.Clo_Feet) ? 2 : -1;
+        case t"Items.Undershirt_03_basic_04":
+          return Equals(kind, gamedataItemType.Clo_InnerChest) ? 2 : -1;
+        case t"Items.Pants_09_old_03":
+          return Equals(kind, gamedataItemType.Clo_Legs) ? 2 : -1;
+      };
+    };
     return -1;
   }
 
@@ -102,11 +107,11 @@ public abstract class ReducedLootPolicy {
     if ReducedLootProtectsItem(data) { return false; };
     stack.id = data.GetID();
     stack.quantity = data.GetQuantity();
-    stack.category = ReducedLootPolicy.Category(TweakDBInterface.GetItemRecord(stack.id.id), NotEquals(mode, ReducedLootWeaponCaseMode.None) ? data : null);
-    return stack.category >= 0 && (NotEquals(mode, ReducedLootWeaponCaseMode.WeaponsOnly) || stack.category >= 12);
+    stack.category = ReducedLootPolicy.Category(TweakDBInterface.GetItemRecord(stack.id.id), NotEquals(mode, ReducedLootWeaponCaseMode.None) ? data : null, true);
+    return stack.category >= 0 && (NotEquals(mode, ReducedLootWeaponCaseMode.WeaponsOnly) || stack.category == 2 || stack.category >= 12);
   }
 
-  public final static func Remove(system: ref<ReducedLootSession>, epoch: Uint32, owner: ref<GameObject>, source: EntityID, stack: ReducedLootStack) -> Void {
+  public final static func Remove(system: ref<ReducedLootSession>, epoch: Uint32, owner: ref<GameObject>, source: EntityID, stack: ReducedLootStack, opt bodySlot: Int32) -> Void {
     let ts: ref<TransactionSystem>;
     let current: ReducedLootStack;
     let data: wref<gameItemData>;
@@ -122,16 +127,20 @@ public abstract class ReducedLootPolicy {
     container = owner as gameLootContainerBase;
     body = owner as NPCPuppet;
     if IsDefined(container) {
-      if !container.ReducedLootCheckContainer(mode) { return; };
+      if stack.category == 2 {
+        if !container.ReducedLootClothingContainer() { return; };
+      } else {
+        if !container.ReducedLootCheckContainer(mode) { return; };
+      };
     } else {
       if !IsDefined(body) || body.IsQuest() || body.IsCrowd() || !body.WasLootGenerated() { return; };
     };
-    if !ReducedLootPolicy.Snapshot(data, current, mode) || current.category != stack.category || system.PersonalWeapon(stack.id, false) { return; };
+    if !ReducedLootPolicy.Snapshot(data, current, mode) || current.category != stack.category || system.PersonalItem(stack.id, false) { return; };
     if !system.Active() || system.epoch != epoch { return; };
     if !ts.RemoveItem(owner, stack.id, stack.quantity) || ts.GetItemQuantity(owner, stack.id) != 0 {
       ModLog(n"ReducedLoot", "Whole-stack removal was refused or the remainder changed. Source claim retained.");
     } else {
-      if IsDefined(body) { system.ConfirmBodyRemoval(source.hash, epoch, stack.id); };
+      if IsDefined(body) { system.ConfirmBodyRemoval(source.hash, epoch, stack.id, bodySlot); };
     };
   }
 
