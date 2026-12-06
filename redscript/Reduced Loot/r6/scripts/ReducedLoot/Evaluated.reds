@@ -7,12 +7,12 @@ public struct ReducedLootStack {
 }
 
 public abstract class ReducedLootPolicy {
-  public final static func Category(record: wref<Item_Record>) -> Int32 {
+  public final static func Category(record: wref<Item_Record>, opt weaponData: wref<gameItemData>) -> Int32 {
     let id: TweakDBID;
     let kind: gamedataItemType;
     let consumable: ref<ConsumableItem_Record>;
     if !IsDefined(record) || !IsDefined(record.ItemType()) || !IsDefined(record.ItemCategory()) { return -1; };
-    if ReducedLootProtectsRecord(record) { return -1; };
+    if ReducedLootProtectsRecord(record, IsDefined(weaponData)) { return -1; };
     id = record.GetID();
     kind = record.ItemType().Type();
     if record.TagsContains(n"Recipe") {
@@ -20,6 +20,17 @@ public abstract class ReducedLootPolicy {
       return -1;
     };
     if IsDefined(record as ItemRecipe_Record) { return -1; };
+    if IsDefined(weaponData) && Equals(record.ItemCategory().Type(), gamedataItemCategory.Weapon) {
+      if !IsDefined(record as WeaponItem_Record) || RPGManager.IsItemBroken(weaponData) || !weaponData.HasStatData(gamedataStatType.Quality) { return -1; };
+      switch weaponData.GetStatValueByType(gamedataStatType.Quality) {
+        case 0.00: return 12;
+        case 1.00: return 13;
+        case 2.00: return 14;
+        case 3.00: return 15;
+        case 4.00: return 16;
+      };
+      return -1;
+    };
     if Equals(kind, gamedataItemType.Con_LongLasting) {
       consumable = record as ConsumableItem_Record;
       if IsDefined(consumable) && IsDefined(consumable.ConsumableBaseName()) {
@@ -86,13 +97,13 @@ public abstract class ReducedLootPolicy {
     return -1;
   }
 
-  public final static func Snapshot(data: wref<gameItemData>, out stack: ReducedLootStack) -> Bool {
+  public final static func Snapshot(data: wref<gameItemData>, out stack: ReducedLootStack, opt mode: ReducedLootWeaponCaseMode) -> Bool {
     if !IsDefined(data) || !ItemID.IsValid(data.GetID()) || data.GetQuantity() <= 0 { return false; };
     if ReducedLootProtectsItem(data) { return false; };
     stack.id = data.GetID();
     stack.quantity = data.GetQuantity();
-    stack.category = ReducedLootPolicy.Category(TweakDBInterface.GetItemRecord(stack.id.id));
-    return stack.category >= 0;
+    stack.category = ReducedLootPolicy.Category(TweakDBInterface.GetItemRecord(stack.id.id), NotEquals(mode, ReducedLootWeaponCaseMode.None) ? data : null);
+    return stack.category >= 0 && (NotEquals(mode, ReducedLootWeaponCaseMode.WeaponsOnly) || stack.category >= 12);
   }
 
   public final static func Remove(system: ref<ReducedLootSession>, epoch: Uint32, owner: ref<GameObject>, source: EntityID, stack: ReducedLootStack) -> Void {
@@ -101,20 +112,21 @@ public abstract class ReducedLootPolicy {
     let data: wref<gameItemData>;
     let container: ref<gameLootContainerBase>;
     let body: ref<NPCPuppet>;
+    let mode: ReducedLootWeaponCaseMode;
     if !IsDefined(owner) || !IsDefined(system) || !system.Active() || system.epoch != epoch || NotEquals(ReducedLootSession.Get(owner.GetGame()), system) { return; };
     if source.hash == 0ul || NotEquals(owner.GetEntityID(), source) || NotEquals(GameInstance.FindEntityByID(owner.GetGame(), source), owner) { return; };
     ts = GameInstance.GetTransactionSystem(owner.GetGame());
     data = ts.GetItemData(owner, stack.id);
     if !IsDefined(data) || !ReducedLootSession.Exact(data.GetID(), stack.id) || data.GetQuantity() != stack.quantity { return; };
-    if !ReducedLootPolicy.Snapshot(data, current) || current.category != stack.category || system.PersonalWeapon(stack.id, false) { return; };
     // The caller has consumed the source claim. Failure or an unexpected remainder must never trigger a retry.
     container = owner as gameLootContainerBase;
     body = owner as NPCPuppet;
     if IsDefined(container) {
-      if !container.ReducedLootOrdinaryCase() { return; };
+      if !container.ReducedLootCheckContainer(mode) { return; };
     } else {
       if !IsDefined(body) || body.IsQuest() || body.IsCrowd() || !body.WasLootGenerated() { return; };
     };
+    if !ReducedLootPolicy.Snapshot(data, current, mode) || current.category != stack.category || system.PersonalWeapon(stack.id, false) { return; };
     if !system.Active() || system.epoch != epoch { return; };
     if !ts.RemoveItem(owner, stack.id, stack.quantity) || ts.GetItemQuantity(owner, stack.id) != 0 {
       ModLog(n"ReducedLoot", "Whole-stack removal was refused or the remainder changed. Source claim retained.");

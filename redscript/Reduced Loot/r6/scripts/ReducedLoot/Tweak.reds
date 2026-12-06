@@ -1,6 +1,6 @@
 module ReducedLoot
 
-public func ReducedLootProtectsRecord(record: wref<Item_Record>) -> Bool {
+public func ReducedLootProtectsRecord(record: wref<Item_Record>, opt allowWeapons: Bool) -> Bool {
   return record.TagsContains(n"Quest")
     || record.TagsContains(n"Iconic")
     || record.TagsContains(n"UnequipBlocked")
@@ -9,5 +9,5 @@ public func ReducedLootProtectsRecord(record: wref<Item_Record>) -> Bool {
     || record.TagsContains(n"Shard")
     || record.TagsContains(n"Keycard")
     || record.StatModifiersContains(TweakDBInterface.GetStatModifierRecord(t"Quality.IconicItem"))
-    || Equals(record.ItemCategory().Type(), gamedataItemCategory.Weapon);
+    || (!allowWeapons && Equals(record.ItemCategory().Type(), gamedataItemCategory.Weapon));
 }

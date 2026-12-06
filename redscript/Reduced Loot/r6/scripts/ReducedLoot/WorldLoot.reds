@@ -1,5 +1,11 @@
 module ReducedLoot
 
+public enum ReducedLootWeaponCaseMode {
+  None = 0,
+  Mixed = 1,
+  WeaponsOnly = 2
+}
+
 @addField(gameLootContainerBase)
 private let reducedLootChanceSuppressed: Bool;
 
@@ -32,10 +38,63 @@ protected cb func OnGameAttached() -> Bool {
 }
 
 @addMethod(gameLootContainerBase)
+public final func ReducedLootWeaponCaseMode() -> ReducedLootWeaponCaseMode {
+  let path: ResRef;
+  if NotEquals(this.containerType, gamedataContainerType.WeaponContainer) || NotEquals(this.GetClassName(), n"LootContainerObjectAnimatedByTransform") { return ReducedLootWeaponCaseMode.None; };
+  path = this.GetTemplatePath();
+  if Equals(path, r"base\\gameplay\\loot\\containers\\weapon_cases\\weapon_case_small.ent") { return ReducedLootWeaponCaseMode.Mixed; };
+  if Equals(path, r"base\\gameplay\\loot\\containers\\weapon_cases\\weapon_case_medium.ent") || Equals(path, r"base\\gameplay\\loot\\containers\\weapon_lockers\\weapon_locker_medium.ent") { return ReducedLootWeaponCaseMode.WeaponsOnly; };
+  return ReducedLootWeaponCaseMode.None;
+}
+
+@addMethod(gameLootContainerBase)
+private final func ReducedLootHasAuthoredCaseLoot() -> Bool {
+  let source: EntityID = this.GetEntityID();
+  // These placed cases belong to authored rewards, stashes or encounters even when their runtime loot tables are empty.
+  switch source.hash {
+    case 432986880493775462ul:
+    case 891432390189786428ul:
+    case 1753549261761563805ul:
+    case 3745881946856669338ul:
+    case 5720325528048656256ul:
+    case 11661313330470515802ul:
+    case 17918584363930700053ul:
+    case 8469097633634642470ul:
+    case 79824274540832240ul:
+    case 17930326915737824340ul:
+    case 17930328015249452551ul:
+    case 13058022933896388346ul:
+    case 17011028497188975896ul:
+    case 17011031795723860529ul:
+    case 10086456136938350804ul:
+    case 10086459435473235437ul:
+    case 16797542096636133138ul:
+    case 10702110211981947149ul:
+    case 10702106913447062516ul:
+    case 11327314276109669738ul:
+    case 11327313176598041527ul:
+      return true;
+  };
+  return false;
+}
+
+@addMethod(gameLootContainerBase)
 public final func ReducedLootOrdinaryCase() -> Bool {
+  let mode: ReducedLootWeaponCaseMode;
+  return this.ReducedLootCheckContainer(mode);
+}
+
+@addMethod(gameLootContainerBase)
+public final func ReducedLootCheckContainer(out mode: ReducedLootWeaponCaseMode) -> Bool {
   let ps: ref<gameLootContainerBasePS> = this.GetPS();
   let path: ResRef;
-  if NotEquals(this.GetClassName(), n"LootContainerObjectAnimatedByTransform") || !this.IsLogicReady() || this.IsDisabled() || this.m_markAsQuest || (IsDefined(ps) && ps.IsMarkedAsQuest()) || !this.useAreaLoot || TDBID.IsValid(this.contentAssignment) || ArraySize(this.lootTables) != 0 { return false; };
+  mode = ReducedLootWeaponCaseMode.None;
+  if NotEquals(this.GetClassName(), n"LootContainerObjectAnimatedByTransform") || !this.IsLogicReady() || this.m_markAsQuest || (IsDefined(ps) && (ps.IsDisabled() || ps.IsMarkedAsQuest())) || !this.useAreaLoot || TDBID.IsValid(this.contentAssignment) || ArraySize(this.lootTables) != 0 { return false; };
+  if Equals(this.containerType, gamedataContainerType.WeaponContainer) {
+    if !IsDefined(ps) || this.ReducedLootHasAuthoredCaseLoot() { return false; };
+    mode = this.ReducedLootWeaponCaseMode();
+    return NotEquals(mode, ReducedLootWeaponCaseMode.None);
+  };
   path = this.GetTemplatePath();
   switch this.containerType {
     case gamedataContainerType.AmmoCase:
@@ -50,8 +109,6 @@ public final func ReducedLootOrdinaryCase() -> Bool {
       return Equals(path, r"base\\gameplay\\loot\\containers\\safes\\safe_medium.ent");
     case gamedataContainerType.GadgetCase:
       return Equals(path, r"base\\gameplay\\loot\\containers\\gadgets_cases\\gadgets_case_small.ent");
-    case gamedataContainerType.WeaponContainer:
-      return Equals(path, r"base\\gameplay\\loot\\containers\\weapon_cases\\weapon_case_small.ent");
     case gamedataContainerType.Misc:
       return Equals(path, r"base\\gameplay\\loot\\containers\\ow_containers\\laptop_bag.ent");
   };
@@ -68,7 +125,8 @@ protected cb func OnInventoryFilledEvent(evt: ref<ContainerFilledEvent>) -> Bool
   let stacks: array<ReducedLootStack>;
   let candidate: ReducedLootStack;
   let chances: array<Uint8>;
-  if !this.ReducedLootOrdinaryCase() { return result; };
+  let mode: ReducedLootWeaponCaseMode;
+  if !this.ReducedLootCheckContainer(mode) { return result; };
   source = this.GetEntityID();
   system = ReducedLootSession.Get(this.GetGame());
   if !IsDefined(system) || system.SeenContainer(source.hash) { return result; };
@@ -76,7 +134,9 @@ protected cb func OnInventoryFilledEvent(evt: ref<ContainerFilledEvent>) -> Bool
   if source.hash == 0ul || NotEquals(GameInstance.FindEntityByID(this.GetGame(), source), this) { return result; };
   if !GameInstance.GetTransactionSystem(this.GetGame()).GetItemList(this, items) { return result; };
   for item in items {
-    if ReducedLootPolicy.Snapshot(item, candidate) { ArrayPush(stacks, candidate); };
+    if ReducedLootPolicy.Snapshot(item, candidate, mode) && (candidate.category < 12 || !system.PersonalWeapon(candidate.id, false)) {
+      ArrayPush(stacks, candidate);
+    };
   };
   if ArraySize(stacks) > 0 && system.ClaimContainer(source.hash, epoch) {
     chances = system.settings.Profile();
