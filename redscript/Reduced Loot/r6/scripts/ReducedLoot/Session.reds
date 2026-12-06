@@ -18,6 +18,7 @@ public class ReducedLootSession extends ScriptableSystem {
   private let lock: RWLock;
   private let placements: ref<inkIntHashMap>;
   private let containers: ref<inkIntHashMap>;
+  private let authoredSources: ref<inkIntHashMap>;
   private let bodies: ref<inkIntHashMap>;
   private let decisions: array<ReducedLootBodyDecision>;
   private let personalHeads: ref<inkIntHashMap>;
@@ -55,16 +56,24 @@ public class ReducedLootSession extends ScriptableSystem {
     this.bodies = null;
     this.personalHeads = null;
     if open {
+      if !IsDefined(this.authoredSources) { this.authoredSources = ReducedLootAuthoredSources(); };
       this.containers = new inkIntHashMap();
       this.placements = new inkIntHashMap();
       this.bodies = new inkIntHashMap();
       this.personalHeads = new inkIntHashMap();
+    } else {
+      this.authoredSources = null;
     };
     RWLock.Release(this.lock);
   }
 
   public final func Active() -> Bool {
     return IsDefined(this.settings) && this.settings.enabled && IsDefined(this.placements);
+  }
+
+  public final func IsAuthoredSource(source: Uint64) -> Bool {
+    let authored: ref<inkIntHashMap> = this.authoredSources;
+    return !IsDefined(authored) || authored.KeyExist(source);
   }
 
   private final func Intern(values: script_ref<array<Uint8>>) -> Int32 {
@@ -84,18 +93,31 @@ public class ReducedLootSession extends ScriptableSystem {
     return Cast<Int32>(chance) >= 100 || (Cast<Int32>(chance) > 0 && RandRange(0, 100) < Cast<Int32>(chance));
   }
 
-  public final func SuppressPlacement(source: Uint64, category: Int32) -> Bool {
+  public final func PlacementNeedsValidation(source: Uint64, expected: Int32) -> Bool {
+    let validate: Bool;
+    RWLock.Acquire(this.lock);
+    validate = this.Active() && source != 0ul && (!this.placements.KeyExist(source) || this.PlacementWasSuppressed(source, expected));
+    RWLock.Release(this.lock);
+    return validate;
+  }
+
+  private final func PlacementWasSuppressed(source: Uint64, category: Int32) -> Bool {
+    return (this.placements.Get(source) & 31) == 2 * category + 1;
+  }
+
+  public final func SuppressPlacement(source: Uint64, epoch: Uint32, category: Int32) -> Bool {
     let values: array<Uint8>;
     let packed: Int32;
     let remove: Bool;
     RWLock.Acquire(this.lock);
-    if this.Active() && source != 0ul {
+    if this.Active() && this.epoch == epoch && source != 0ul && category >= 0 && category < 12 {
       if this.placements.KeyExist(source) {
-        remove = this.placements.Get(source) % 2 == 1;
+        remove = this.PlacementWasSuppressed(source, category);
       } else {
         values = this.settings.Profile();
         remove = ReducedLootSession.Roll(values[category]);
-        packed = 2 * this.Intern(values);
+        // The low five bits hold the category and decision so a changed slot cannot inherit another category's roll.
+        packed = 32 * this.Intern(values) + 2 * category;
         this.placements.Insert(source, packed + (remove ? 1 : 0));
       };
     };

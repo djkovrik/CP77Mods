@@ -7,10 +7,7 @@ public class ReducedLootGeneration extends IScriptable {
   private let beforeHeads: ref<inkIntHashMap>;
   private let before: array<ReducedLootIndexedItem>;
   public let captured: Bool;
-  public let allowDisposalMaterial: Bool;
   private let candidates: array<ReducedLootStack>;
-  private let material: ReducedLootStack;
-  private let materialCount: Int32;
 
   public final static func Begin(body: ref<NPCPuppet>) -> ref<ReducedLootGeneration> {
     let context: ref<ReducedLootGeneration>;
@@ -25,12 +22,11 @@ public class ReducedLootGeneration extends IScriptable {
     return context;
   }
 
-  public final func Before(body: ref<NPCPuppet>, opt lethalDisposal: Bool) -> Void {
+  public final func Before(body: ref<NPCPuppet>) -> Void {
     let items: array<wref<gameItemData>>;
     let entry: ReducedLootIndexedItem;
     let bucket: Uint64;
     this.captured = false;
-    this.materialCount = 0;
     ArrayClear(this.candidates);
     if body.WasLootGenerated() || !GameInstance.GetTransactionSystem(body.GetGame()).GetItemList(body, items) { return; };
     ArrayClear(this.before);
@@ -50,7 +46,6 @@ public class ReducedLootGeneration extends IScriptable {
       ArrayPush(this.before, entry);
     };
     this.captured = true;
-    this.allowDisposalMaterial = lethalDisposal && ArraySize(items) == 0;
   }
 
   private final func WasPresent(id: ItemID) -> Bool {
@@ -67,32 +62,28 @@ public class ReducedLootGeneration extends IScriptable {
     return false;
   }
 
-  public final func After(body: ref<NPCPuppet>, record: TweakDBID) -> Void {
+  public final func After(body: ref<NPCPuppet>) -> Void {
+    let ts: ref<TransactionSystem>;
     let items: array<wref<gameItemData>>;
     let stack: ReducedLootStack;
     if !this.captured { return; };
     this.captured = false;
-    if !IsDefined(this.system) || !this.system.Active() || this.system.epoch != this.epoch || !body.WasLootGenerated() || body.IsQuest() || body.IsCrowd() || !GameInstance.GetTransactionSystem(body.GetGame()).GetItemList(body, items) { return; };
+    if !IsDefined(this.system) || !this.system.Active() || this.system.epoch != this.epoch || !body.WasLootGenerated() || body.IsQuest() || body.IsCrowd() { return; };
+    ts = GameInstance.GetTransactionSystem(body.GetGame());
+    if !ts.GetItemList(body, items) { return; };
     for item in items {
-      if IsDefined(item) && !this.WasPresent(item.GetID()) && ReducedLootPolicy.Snapshot(item, stack) {
-        if stack.category == 2 && !this.system.PersonalItem(stack.id, false) {
-          ArrayPush(this.candidates, stack);
-        } else {
-          if stack.category == 8 && Equals(stack.id.id, record) {
-            this.material = stack;
-            this.materialCount += 1;
-          };
-        };
+      if IsDefined(item) && !this.WasPresent(item.GetID()) && ReducedLootPolicy.Snapshot(item, stack)
+        && !ts.HasItemInAnySlot(body, stack.id) && !this.system.PersonalItem(stack.id, false) {
+        ArrayPush(this.candidates, stack);
       };
     };
   }
 
-  public final func Apply(body: ref<NPCPuppet>, allowMaterial: Bool) -> Void {
+  public final func Apply(body: ref<NPCPuppet>) -> Void {
     let system: ref<ReducedLootSession> = this.system;
     let rolls: array<Bool>;
     let i: Int32;
     if !IsDefined(system) || !system.Active() || system.epoch != this.epoch || body.IsQuest() || body.IsCrowd() || !body.WasLootGenerated() || NotEquals(this.source, body.GetEntityID()) { return; };
-    if allowMaterial && this.materialCount == 1 { ArrayPush(this.candidates, this.material); };
     if ArraySize(this.candidates) == 0 || !system.ClaimBody(this.source.hash, this.epoch, this.candidates, rolls) { return; };
     while i < ArraySize(rolls) {
       if rolls[i] { ReducedLootPolicy.Remove(system, this.epoch, body, this.source, this.candidates[i], i); };
@@ -123,7 +114,7 @@ protected func OnIncapacitated() -> Void {
   wrappedMethod();
   if IsDefined(context) {
     this.reducedLootWindow = null;
-    if this.IsIncapacitated() { context.Apply(this, IsDefined(this.GetPuppetPS()) && this.GetPuppetPS().GetIsDead()); };
+    if this.IsIncapacitated() { context.Apply(this); };
   };
 }
 
@@ -137,7 +128,7 @@ protected func OnIncapacitated() -> Void {
 @wrapMethod(AIActionHelper)
 public final static func CombatQueriesInit(ownerPuppet: wref<ScriptedPuppet>) -> Void {
   let body: ref<NPCPuppet> = ownerPuppet as NPCPuppet;
-  if IsDefined(body) && IsDefined(body.reducedLootWindow) { body.reducedLootWindow.After(body, t"Items.UncommonMaterial1"); };
+  if IsDefined(body) && IsDefined(body.reducedLootWindow) { body.reducedLootWindow.After(body); };
   wrappedMethod(ownerPuppet);
 }
 
@@ -163,7 +154,7 @@ private final func SetNpcIsDisposedBlackboard() -> Void {
     body = this.m_npcBody as NPCPuppet;
     context = ReducedLootGeneration.Begin(body);
     if IsDefined(context) && !IsDefined(body.reducedLootDisposal) {
-      context.Before(body, !this.m_isNonlethal);
+      context.Before(body);
       if context.captured {
         this.reducedLootTarget = body;
         body.reducedLootDisposal = context;
@@ -179,8 +170,8 @@ public final static func IsInventoryEmpty(object: wref<GameObject>) -> Bool {
   if IsDefined(body) && IsDefined(body.reducedLootDisposal) {
     context = body.reducedLootDisposal;
     body.reducedLootDisposal = null;
-    context.After(body, t"Items.CommonMaterial1");
-    context.Apply(body, context.allowDisposalMaterial);
+    context.After(body);
+    context.Apply(body);
   };
   return wrappedMethod(object);
 }

@@ -7,22 +7,29 @@ public struct ReducedLootStack {
 }
 
 public abstract class ReducedLootPolicy {
-  public final static func Category(record: wref<Item_Record>, opt weaponData: wref<gameItemData>, opt inventoryClothing: Bool) -> Int32 {
+  public final static func Category(record: wref<Item_Record>, opt weaponData: wref<gameItemData>, opt instanceRecipe: Bool) -> Int32 {
     let id: TweakDBID;
     let kind: gamedataItemType;
+    let group: gamedataItemCategory;
+    let itemType: wref<ItemType_Record>;
+    let itemCategory: wref<ItemCategory_Record>;
     let consumable: ref<ConsumableItem_Record>;
-    if !IsDefined(record) || !IsDefined(record.ItemType()) || !IsDefined(record.ItemCategory()) { return -1; };
-    if ReducedLootProtectsRecord(record, IsDefined(weaponData)) { return -1; };
+    if !IsDefined(record) { return -1; };
+    itemType = record.ItemType();
+    itemCategory = record.ItemCategory();
+    if !IsDefined(itemType) || !IsDefined(itemCategory) { return -1; };
     id = record.GetID();
-    kind = record.ItemType().Type();
-    if record.TagsContains(n"Recipe") {
-      if Equals(id, t"Items.LegendaryOmahaRecipe") { return 11; };
-      return -1;
+    kind = itemType.Type();
+    group = itemCategory.Type();
+    if Equals(group, gamedataItemCategory.Count) || Equals(group, gamedataItemCategory.Invalid) || ReducedLootProtectsRecord(record, id, kind) { return -1; };
+    if IsDefined(record as ItemRecipe_Record) || IsDefined(record as RecipeItem_Record) { return 11; };
+    if instanceRecipe || record.TagsContains(n"Recipe") {
+      if Equals(group, gamedataItemCategory.Weapon) && IsDefined(record as WeaponItem_Record) { return -1; };
+      return 11;
     };
-    if IsDefined(record as ItemRecipe_Record) { return -1; };
-    if inventoryClothing && Equals(record.ItemCategory().Type(), gamedataItemCategory.Clothing) { return 2; };
-    if IsDefined(weaponData) && Equals(record.ItemCategory().Type(), gamedataItemCategory.Weapon) {
-      if !IsDefined(record as WeaponItem_Record) || RPGManager.IsItemBroken(weaponData) || !weaponData.HasStatData(gamedataStatType.Quality) { return -1; };
+    if Equals(group, gamedataItemCategory.Clothing) { return 2; };
+    if Equals(group, gamedataItemCategory.Weapon) {
+      if !IsDefined(weaponData) || !IsDefined(record as WeaponItem_Record) || RPGManager.IsItemBroken(weaponData) || !weaponData.HasStatData(gamedataStatType.Quality) { return -1; };
       switch weaponData.GetStatValueByType(gamedataStatType.Quality) {
         case 0.00: return 12;
         case 1.00: return 13;
@@ -45,61 +52,35 @@ public abstract class ReducedLootPolicy {
         };
       };
     };
-    switch id {
-      case t"Items.GenericJunkItem3":
-      case t"Items.GenericJunkItem4":
-      case t"Items.GenericJunkItem5":
-      case t"Items.GenericJunkItem7":
-      case t"Items.GenericJunkItem8":
-      case t"Items.GenericJunkItem9":
-      case t"Items.GenericJunkItem10":
-        return Equals(kind, gamedataItemType.Gen_Junk) ? 1 : -1;
-      case t"Items.FirstAidWhiffVLegendaryPlus":
-        return Equals(kind, gamedataItemType.Con_Inhaler) ? 4 : -1;
-      case t"Items.BonesMcCoy70VLegendaryPlus":
-        return Equals(kind, gamedataItemType.Con_Injector) ? 4 : -1;
-      case t"Items.GrenadeEMPLegendaryPlus":
-        return Equals(kind, gamedataItemType.Gad_Grenade) ? 6 : -1;
-      case t"Items.w_att_scope_sniper_01_legendary":
-        return Equals(kind, gamedataItemType.Prt_PowerSniperScope) ? 9 : -1;
-      case t"Items.MemoryWipeLvl4Program":
-        return Equals(kind, gamedataItemType.Prt_Program) ? 10 : -1;
-      case t"Items.money":
-        return Equals(kind, gamedataItemType.Gen_Misc) ? 0 : -1;
-      case t"Items.GoodQualityDrink4":
-      case t"Items.TopQualityAlcohol1":
-        return Equals(kind, gamedataItemType.Con_Edible) ? 3 : -1;
-      case t"Ammo.HandgunAmmo":
-      case t"Ammo.RifleAmmo":
-      case t"Ammo.ShotgunAmmo":
-      case t"Ammo.SniperRifleAmmo":
-        return Equals(kind, gamedataItemType.Con_Ammo) ? 7 : -1;
-      case t"Items.CommonMaterial1":
-      case t"Items.UncommonMaterial1":
-      case t"Items.RareMaterial1":
-      case t"Items.EpicMaterial1":
-      case t"Items.LegendaryMaterial1":
-      case t"Items.QuickHackUncommonMaterial1":
-      case t"Items.QuickHackRareMaterial1":
-      case t"Items.QuickHackEpicMaterial1":
-      case t"Items.QuickHackLegendaryMaterial1":
-        return Equals(kind, gamedataItemType.Gen_CraftingMaterial) ? 8 : -1;
+    switch kind {
+      case gamedataItemType.Gen_Misc:
+        return Equals(id, t"Items.money") ? 0 : -1;
+      case gamedataItemType.Gen_MoneyShard:
+        return 0;
+      case gamedataItemType.Gen_Junk:
+      case gamedataItemType.Gen_Jewellery:
+        return 1;
+      case gamedataItemType.Con_Edible:
+        return 3;
+      case gamedataItemType.Con_Inhaler:
+      case gamedataItemType.Con_Injector:
+        return 4;
+      case gamedataItemType.Gad_Grenade:
+        return 6;
+      case gamedataItemType.Con_Ammo:
+        return 7;
+      case gamedataItemType.Gen_CraftingMaterial:
+        return 8;
+      case gamedataItemType.Prt_Program:
+        return 10;
     };
-    if !inventoryClothing {
-      switch id {
-        case t"Items.Glasses_01_basic_03":
-          return Equals(kind, gamedataItemType.Clo_Face) ? 2 : -1;
-        case t"Items.Helmet_03_old_01":
-          return Equals(kind, gamedataItemType.Clo_Head) ? 2 : -1;
-        case t"Items.FormalShoes_01_basic_01":
-          return Equals(kind, gamedataItemType.Clo_Feet) ? 2 : -1;
-        case t"Items.Undershirt_03_basic_04":
-          return Equals(kind, gamedataItemType.Clo_InnerChest) ? 2 : -1;
-        case t"Items.Pants_09_old_03":
-          return Equals(kind, gamedataItemType.Clo_Legs) ? 2 : -1;
-      };
-    };
-    return -1;
+    return RPGManager.IsWeaponMod(kind) || RPGManager.IsScopeAttachment(kind) || RPGManager.IsMuzzleAttachment(kind) ? 9 : -1;
+  }
+
+  public final static func WorldCategory(record: wref<Item_Record>, opt checked: ref<inkIntHashMap>) -> Int32 {
+    let category: Int32 = ReducedLootPolicy.Category(record);
+    if category < 0 || ReducedLootProtectsPlacementRecord(record, checked) { return -1; };
+    return category;
   }
 
   public final static func Snapshot(data: wref<gameItemData>, out stack: ReducedLootStack, opt mode: ReducedLootWeaponCaseMode) -> Bool {
@@ -107,7 +88,7 @@ public abstract class ReducedLootPolicy {
     if ReducedLootProtectsItem(data) { return false; };
     stack.id = data.GetID();
     stack.quantity = data.GetQuantity();
-    stack.category = ReducedLootPolicy.Category(TweakDBInterface.GetItemRecord(stack.id.id), NotEquals(mode, ReducedLootWeaponCaseMode.None) ? data : null, true);
+    stack.category = ReducedLootPolicy.Category(TweakDBInterface.GetItemRecord(stack.id.id), NotEquals(mode, ReducedLootWeaponCaseMode.None) ? data : null, data.HasTag(n"Recipe"));
     return stack.category >= 0 && (NotEquals(mode, ReducedLootWeaponCaseMode.WeaponsOnly) || stack.category == 2 || stack.category >= 12);
   }
 
@@ -127,13 +108,9 @@ public abstract class ReducedLootPolicy {
     container = owner as gameLootContainerBase;
     body = owner as NPCPuppet;
     if IsDefined(container) {
-      if stack.category == 2 {
-        if !container.ReducedLootClothingContainer() { return; };
-      } else {
-        if !container.ReducedLootCheckContainer(mode) { return; };
-      };
+      if !container.ReducedLootCheckContainer(mode, system) { return; };
     } else {
-      if !IsDefined(body) || body.IsQuest() || body.IsCrowd() || !body.WasLootGenerated() { return; };
+      if !IsDefined(body) || body.IsQuest() || body.IsCrowd() || !body.WasLootGenerated() || ts.HasItemInAnySlot(body, stack.id) { return; };
     };
     if !ReducedLootPolicy.Snapshot(data, current, mode) || current.category != stack.category || system.PersonalItem(stack.id, false) { return; };
     if !system.Active() || system.epoch != epoch { return; };
@@ -143,23 +120,13 @@ public abstract class ReducedLootPolicy {
       if IsDefined(body) { system.ConfirmBodyRemoval(source.hash, epoch, stack.id, bodySlot); };
     };
   }
-
-  public final static func SlotCategory(slot: ref<gameLootSlot>) -> Int32 {
-    let fixed: ref<gameLootSlotSingleItem>;
-    let path: ResRef = slot.GetTemplatePath();
-    if !ResRef.IsValid(path) || slot.useAreaLoot || slot.IsQuest() || slot.IsDisabled() { return -1; };
-    if Equals(path, r"base\\gameplay\\loot\\tokens\\general_single_item_token.ent") && Equals(slot.GetClassName(), n"gameLootSlotSingleItem") && ArraySize(slot.lootTables) == 0 && !TDBID.IsValid(slot.contentAssignment) {
-      fixed = slot as gameLootSlotSingleItem;
-      return ReducedLootPolicy.Category(TweakDBInterface.GetItemRecord(fixed.itemTDBID));
-    };
-    if ReducedLootIsMoneyPlacement(slot, path) { return 0; };
-    return -1;
-  }
 }
 
 public func ReducedLootProtectsItem(data: wref<gameItemData>) -> Bool {
   return data.HasTag(n"Quest")
     || data.HasTag(n"Iconic")
+    || data.HasTag(n"IconicRecipe")
+    || data.HasTag(n"DummyPart")
     || data.HasTag(n"UnequipBlocked")
     || data.HasTag(n"PermanentFood")
     || data.HasTag(n"Readable")
