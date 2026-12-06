@@ -41,9 +41,11 @@ protected cb func OnGameAttached() -> Bool {
 
 @addMethod(gameLootContainerBase)
 public final func ReducedLootWeaponCaseMode() -> ReducedLootWeaponCaseMode {
-  let path: ResRef;
-  if NotEquals(this.containerType, gamedataContainerType.WeaponContainer) || NotEquals(this.GetClassName(), n"LootContainerObjectAnimatedByTransform") { return ReducedLootWeaponCaseMode.None; };
-  path = this.GetTemplatePath();
+  return ReducedLootWeaponMode(this, this.GetTemplatePath());
+}
+
+func ReducedLootWeaponMode(container: ref<gameLootContainerBase>, path: ResRef) -> ReducedLootWeaponCaseMode {
+  if NotEquals(container.containerType, gamedataContainerType.WeaponContainer) || NotEquals(container.GetClassName(), n"LootContainerObjectAnimatedByTransform") { return ReducedLootWeaponCaseMode.None; };
   if Equals(path, r"base\\gameplay\\loot\\containers\\weapon_cases\\weapon_case_small.ent")
     || Equals(path, r"base\\gameplay\\loot\\containers\\weapon_cases\\weapon_case_medium.ent")
     || Equals(path, r"base\\gameplay\\loot\\containers\\weapon_lockers\\weapon_locker_medium.ent") { return ReducedLootWeaponCaseMode.Mixed; };
@@ -122,21 +124,25 @@ public final func ReducedLootOrdinaryCase() -> Bool {
 public final func ReducedLootCheckContainer(out mode: ReducedLootWeaponCaseMode, opt system: ref<ReducedLootSession>) -> Bool {
   let container: ref<gameContainerObjectBase> = this as gameContainerObjectBase;
   let ps: ref<gameLootContainerBasePS>;
+  let district: wref<ReducedLootDistrictContainer>;
   let path: ResRef;
   let source: EntityID;
   mode = ReducedLootWeaponCaseMode.None;
-  if !IsDefined(container) || this.IsShardContainer() || this.IsPlayerStash() || !this.IsLogicReady() || this.m_markAsQuest || !this.useAreaLoot || TDBID.IsValid(this.contentAssignment) || ArraySize(this.lootTables) != 0 { return false; };
+  if !IsDefined(container) || this.IsShardContainer() || this.IsPlayerStash() || !this.IsLogicReady() || this.m_markAsQuest || !this.useAreaLoot { return false; };
   if !IsDefined(system) { system = ReducedLootSession.Get(this.GetGame()); };
   source = this.GetEntityID();
   if !IsDefined(system) || system.IsAuthoredSource(source.hash) { return false; };
+  district = system.DistrictContainer(source.hash);
+  if !IsDefined(district) && (TDBID.IsValid(this.contentAssignment) || ArraySize(this.lootTables) != 0) { return false; };
   ps = this.GetPS();
   if IsDefined(ps) && (ps.IsDisabled() || ps.IsMarkedAsQuest()) { return false; };
+  path = this.GetTemplatePath();
+  if IsDefined(district) && (!IsDefined(ps) || !district.Matches(path, this.contentAssignment, this.lootTables)) { return false; };
   if Equals(this.containerType, gamedataContainerType.WeaponContainer) {
     if !IsDefined(ps) { return false; };
-    mode = this.ReducedLootWeaponCaseMode();
+    mode = ReducedLootWeaponMode(this, path);
     return NotEquals(mode, ReducedLootWeaponCaseMode.None);
   };
-  path = this.GetTemplatePath();
   // Story rewards and gear-return crates can have the same class, empty tables and an ordinary container type.
   switch this.containerType {
     case gamedataContainerType.AmmoCase:

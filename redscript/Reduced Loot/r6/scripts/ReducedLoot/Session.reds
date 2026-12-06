@@ -19,6 +19,7 @@ public class ReducedLootSession extends ScriptableSystem {
   private let placements: ref<inkIntHashMap>;
   private let containers: ref<inkIntHashMap>;
   private let authoredSources: ref<inkIntHashMap>;
+  private let districtContainers: ref<inkHashMap>;
   private let bodies: ref<inkIntHashMap>;
   private let decisions: array<ReducedLootBodyDecision>;
   private let personalHeads: ref<inkIntHashMap>;
@@ -57,12 +58,14 @@ public class ReducedLootSession extends ScriptableSystem {
     this.personalHeads = null;
     if open {
       if !IsDefined(this.authoredSources) { this.authoredSources = ReducedLootAuthoredSources(); };
+      if !IsDefined(this.districtContainers) { this.districtContainers = ReducedLootDistrictContainer.BuildIndex(); };
       this.containers = new inkIntHashMap();
       this.placements = new inkIntHashMap();
       this.bodies = new inkIntHashMap();
       this.personalHeads = new inkIntHashMap();
     } else {
       this.authoredSources = null;
+      this.districtContainers = null;
     };
     RWLock.Release(this.lock);
   }
@@ -74,6 +77,12 @@ public class ReducedLootSession extends ScriptableSystem {
   public final func IsAuthoredSource(source: Uint64) -> Bool {
     let authored: ref<inkIntHashMap> = this.authoredSources;
     return !IsDefined(authored) || authored.KeyExist(source);
+  }
+
+  public final func DistrictContainer(source: Uint64) -> wref<ReducedLootDistrictContainer> {
+    let index: ref<inkHashMap> = this.districtContainers;
+    if IsDefined(index) { return index.Get(source) as ReducedLootDistrictContainer; };
+    return null;
   }
 
   private final func Intern(values: script_ref<array<Uint8>>) -> Int32 {
